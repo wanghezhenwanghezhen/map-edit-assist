@@ -1,0 +1,18 @@
+import fs from 'node:fs';
+import {Resvg} from '@resvg/resvg-js';
+import {drawing} from './draw.js';
+import {analyze} from './geometry.js';
+import {checkDiagram} from './checks.js';
+const source=name=>fs.readFileSync(new URL(name,import.meta.url),'utf8');
+export const png=svg=>Buffer.from(new Resvg(svg,{font:{loadSystemFonts:true,defaultFontFamily:'Arial'}}).render().asPng());
+export function html(scene,model,view,inventory){
+  const code=['geometry.js','draw.js','ui.js'].map(name=>source(name).replace(/^import .*?;\s*$/gm,'').replace(/^export /gm,'')).join('\n');
+  const data=JSON.stringify({scene,model:model.toString('base64'),view,inventory}).replace(/</g,'\\u003c');
+  return source('view.html').replace('PAYLOAD_SLOT',()=>data).replace('CODE_SLOT',()=>code);
+}
+export function maps(kind,scene,view){
+  const report=analyze(kind,scene,view);const svg=drawing(scene,view,report);
+  const checks=checkDiagram(kind,report),image=png(svg);
+  if(image.readUInt32BE(0)!==0x89504e47||image.readUInt32BE(16)<1)throw Error('Invalid raster');
+  return {report,image,checks};
+}

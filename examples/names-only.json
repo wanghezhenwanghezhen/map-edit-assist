@@ -1,0 +1,19 @@
+{
+  "mapId": "unlocated-list",
+  "revision": "list-01",
+  "profileVersion": "draft/1",
+  "units": {
+    "horizontal": "m",
+    "vertical": "m"
+  },
+  "parcels": [
+    {
+      "id": "p-01",
+      "name": "盐棚",
+      "needs": [
+        "rect",
+        "use"
+      ]
+    }
+  ]
+}

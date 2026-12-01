@@ -1,0 +1,30 @@
+{
+  "name": "map-edit-assist",
+  "version": "1.0.0",
+  "description": "Versioned parcel inventories, white models and reproducible map analyses",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "bin": {
+    "map-edit-assist": "bin/cli.js",
+    "map-edit-assist-mcp": "bin/mcp.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "examples",
+    "skills",
+    "README.md",
+    "LICENSE",
+    "THIRD-PARTY-NOTICES.md",
+    "licenses"
+  ],
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@resvg/resvg-js": "2.6.2"
+  },
+  "license": "UNLICENSED"
+}

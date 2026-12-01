@@ -1,0 +1,401 @@
+{
+  "mapId": "qingting-quay",
+  "title": "青汀街区",
+  "revision": "design-01",
+  "profileVersion": "quay/1",
+  "units": {
+    "horizontal": "m",
+    "vertical": "m"
+  },
+  "camera": {
+    "azimuth": 35,
+    "elevation": 32
+  },
+  "profile": {
+    "byUse": {
+      "邻里商业": {
+        "category": "商店建筑",
+        "space": "单体",
+        "design": "现代性建筑"
+      },
+      "社区文化": {
+        "category": "装饰建筑",
+        "space": "单体",
+        "design": "现代性建筑"
+      }
+    }
+  },
+  "parcels": [
+    {
+      "id": "N1",
+      "no": "Q01",
+      "name": "渡口书局",
+      "rect": [
+        0,
+        6,
+        10,
+        12
+      ],
+      "use": "邻里商业",
+      "zone": "商业",
+      "color": "#d4dfcf",
+      "planningAction": "building",
+      "members": [
+        {
+          "id": "shop",
+          "name": "书局",
+          "rect": [
+            1,
+            9,
+            8,
+            8
+          ],
+          "height": 6,
+          "role": "building"
+        }
+      ]
+    },
+    {
+      "id": "N2",
+      "no": "Q02",
+      "name": "潮汐剧场",
+      "rect": [
+        10,
+        4,
+        14,
+        14
+      ],
+      "use": "社区文化",
+      "zone": "文化",
+      "color": "#e6d4bc",
+      "planningAction": "building",
+      "members": [
+        {
+          "id": "hall",
+          "name": "剧场大厅",
+          "rect": [
+            12,
+            5,
+            9,
+            10
+          ],
+          "height": 9,
+          "role": "building"
+        },
+        {
+          "id": "tower",
+          "name": "排练塔",
+          "rect": [
+            20,
+            6,
+            3,
+            5
+          ],
+          "height": 14,
+          "role": "building",
+          "group": "hall"
+        }
+      ]
+    },
+    {
+      "id": "N3",
+      "no": "Q03",
+      "name": "水尺院",
+      "rect": [
+        24,
+        2,
+        14,
+        16
+      ],
+      "use": "历史展览",
+      "zone": "文化",
+      "color": "#dedbc4",
+      "classification": {
+        "category": "地标建筑",
+        "space": "院落组群",
+        "design": "折衷主义设计",
+        "aux": [
+          "古建"
+        ]
+      },
+      "planningAction": "building",
+      "members": [
+        {
+          "id": "gate",
+          "name": "前门",
+          "rect": [
+            29,
+            15,
+            5,
+            2
+          ],
+          "height": 3,
+          "role": "building"
+        },
+        {
+          "id": "archive",
+          "name": "档案厅",
+          "rect": [
+            27,
+            5,
+            8,
+            4
+          ],
+          "height": 7,
+          "role": "building"
+        },
+        {
+          "id": "studio",
+          "name": "工坊",
+          "rect": [
+            25,
+            10,
+            4,
+            3
+          ],
+          "height": 4,
+          "role": "building"
+        }
+      ],
+      "entrance": [
+        31,
+        18
+      ],
+      "needs": [
+        "courtyard brief"
+      ],
+      "facts": [
+        {
+          "field": "courtyard brief",
+          "status": "design",
+          "value": "三栋共享一个院落，保留堂前通道",
+          "part": "courtyard",
+          "source": "Original fictional site brief",
+          "observedAt": "2026-11-01"
+        }
+      ]
+    },
+    {
+      "id": "N4",
+      "no": "Q04",
+      "name": "潮位站",
+      "rect": [
+        38,
+        4,
+        10,
+        14
+      ],
+      "use": "社区文化",
+      "zone": "文化",
+      "color": "#d5dfd7",
+      "planningAction": "building",
+      "members": [
+        {
+          "id": "gauge",
+          "name": "观测塔",
+          "rect": [
+            40,
+            7,
+            5,
+            5
+          ],
+          "height": 15,
+          "role": "building",
+          "primitive": "cylinder"
+        }
+      ]
+    },
+    {
+      "id": "S1",
+      "no": "Q05",
+      "name": "青汀集",
+      "rect": [
+        0,
+        22,
+        12,
+        13
+      ],
+      "use": "邻里商业",
+      "zone": "商业",
+      "color": "#d4dfcf",
+      "classification": {
+        "category": "商店建筑",
+        "space": "建筑组团",
+        "design": "现代性建筑",
+        "aux": []
+      },
+      "planningAction": "building",
+      "members": [
+        {
+          "id": "market",
+          "name": "北棚",
+          "rect": [
+            1,
+            23,
+            9,
+            4
+          ],
+          "height": 5,
+          "role": "building"
+        },
+        {
+          "id": "south",
+          "name": "南棚",
+          "rect": [
+            2,
+            30,
+            8,
+            3
+          ],
+          "height": 4,
+          "role": "building"
+        }
+      ]
+    },
+    {
+      "id": "S2",
+      "no": "Q06",
+      "name": "织坊公寓",
+      "rect": [
+        12,
+        22,
+        12,
+        16
+      ],
+      "use": "居住",
+      "zone": "居住",
+      "color": "#c7d6c2",
+      "classification": {
+        "category": "居民区",
+        "space": "建筑组团",
+        "design": "现代性建筑",
+        "aux": []
+      },
+      "planningAction": "building",
+      "members": [
+        {
+          "id": "west",
+          "name": "西栋",
+          "rect": [
+            13,
+            24,
+            4,
+            9
+          ],
+          "height": 10,
+          "role": "building"
+        },
+        {
+          "id": "east",
+          "name": "东栋",
+          "rect": [
+            19,
+            26,
+            4,
+            9
+          ],
+          "height": 7,
+          "role": "building"
+        }
+      ]
+    },
+    {
+      "id": "S3",
+      "no": "Q07",
+      "name": "湾角水庭",
+      "rect": [
+        28,
+        22,
+        12,
+        16
+      ],
+      "use": "滨水休憩",
+      "zone": "水岸",
+      "color": "#b7d5ce",
+      "classification": {
+        "category": "公共景观",
+        "space": "室外场地",
+        "design": "自然景观",
+        "aux": []
+      },
+      "planningAction": "landscape",
+      "members": [
+        {
+          "id": "basin",
+          "name": "下凹水池",
+          "role": "water",
+          "material": "water",
+          "color": "#85bdc9",
+          "rings": [
+            [
+              [
+                29,
+                24,
+                -1
+              ],
+              [
+                38,
+                24,
+                -1
+              ],
+              [
+                38,
+                34,
+                -1
+              ],
+              [
+                29,
+                34,
+                -1
+              ]
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "S4",
+      "no": "Q08",
+      "name": "预留地",
+      "rect": [
+        40,
+        22,
+        8,
+        16
+      ],
+      "use": "待定",
+      "zone": null,
+      "color": "#d7dbc8",
+      "classification": {
+        "category": "公共景观",
+        "space": "室外场地",
+        "design": "自然景观",
+        "aux": []
+      },
+      "planningAction": "reserve",
+      "members": []
+    }
+  ],
+  "roads": [
+    {
+      "id": "quay-east",
+      "rect": [
+        0,
+        18,
+        48,
+        4
+      ],
+      "color": "#a6b8b0"
+    },
+    {
+      "id": "quay-south",
+      "rect": [
+        24,
+        22,
+        4,
+        18
+      ],
+      "color": "#a6b8b0"
+    }
+  ]
+}

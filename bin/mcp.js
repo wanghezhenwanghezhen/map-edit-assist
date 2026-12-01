@@ -1,0 +1,30 @@
+#!/usr/bin/env node
+import readline from 'node:readline';
+import {operations} from './cli.js';
+import {VERSION} from '../src/model.js';
+const str={type:'string'},arr={type:'array',items:str},common={job:str};
+const definitions={
+  run:[{...common,input:str,mode:{enum:['manual','ai_managed','rules']},until:str,parcels:arr,analyses:arr,expectedRevision:str,view:{type:'object'},online:{type:'boolean'},refreshEvidence:{type:'boolean'}},['job','input'],'Build or resume a versioned map job.'], 
+  status:[{...common,stage:str,id:str,history:{type:'boolean'}},['job'],'Read current artifacts, hashes and decisions.'],
+  inspect:[{...common,stage:str,revision:str,id:str,hash:str,field:str,offset:{type:'integer'},limit:{type:'integer'}},['job','stage','hash'],'Read actual JSON rows, glTF metadata or the current PNG for an agent decision.'],
+  review:[{...common,revision:str,stage:str,id:str,hash:str,decision:{enum:['approve','revise','defer']},actorType:{enum:['agent']},reviewer:str,reason:str,evidence:{type:'array',items:{type:'object',properties:{artifactSha256:str,finding:str},required:['artifactSha256','finding']}}},['job','revision','stage','hash','decision','actorType','reviewer','reason','evidence'],'Submit an agent decision with artifact-linked observations.'],
+  export:[{...common,out:str,stage:str},['job','out'],'Materialize a checked snapshot into a new directory.']
+};
+const list=Object.entries(definitions).map(([name,[properties,required,description]])=>({name,description,inputSchema:{type:'object',properties,required,additionalProperties:false}}));
+async function answer(req){
+  if(req.jsonrpc!=='2.0')throw Object.assign(Error('Invalid JSON-RPC request'),{code:-32600});
+  if(req.method==='initialize'){const requested=req.params?.protocolVersion;return {protocolVersion:['2025-11-25','2025-06-18','2025-03-26','2024-11-05'].includes(requested)?requested:'2025-11-25',capabilities:{tools:{}},serverInfo:{name:'map-edit-assist',version:VERSION}};}
+  if(req.method==='ping')return {};
+  if(req.method==='tools/list')return {tools:list};
+  if(req.method==='tools/call'){const {name,arguments:args={}}=req.params??{};if(!Object.hasOwn(operations,name))throw Object.assign(Error('Unknown tool'),{code:-32602});
+    try{const result=await operations[name](args,{agentOnly:true});
+      if(name==='inspect'&&result.mimeType==='image/png')return {content:[{type:'text',text:JSON.stringify(result.artifact)},{type:'image',mimeType:result.mimeType,data:result.data}]};
+      return {content:[{type:'text',text:JSON.stringify(result)}]};}catch(e){return {isError:true,content:[{type:'text',text:e.message}]};}}
+  throw Object.assign(Error('Method not found'),{code:-32601});
+}
+for await (const line of readline.createInterface({input:process.stdin,crlfDelay:Infinity})){
+  if(!line.trim())continue;let req;
+  try{req=JSON.parse(line);if(req.id==null)continue;const result=await answer(req);console.log(JSON.stringify({jsonrpc:'2.0',id:req.id,result}));}
+  catch(e){console.log(JSON.stringify({jsonrpc:'2.0',id:req?.id??null,error:{code:e.code??-32700,message:e.message}}));}
+}
+
