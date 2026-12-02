@@ -2,7 +2,7 @@ import {footprint} from './geometry.js';
 import {assess,hints} from './classification.js';
 import {candidateState,skillRegistry} from './platform-skills.js';
 import {validateDesignPacks} from './design-presets.js';
-export const VERSION='1.4.0';
+export const VERSION='1.4.1';
 export const stages=['classify','research','inventory','massing','preview','analyze'];
 export const modes=['manual','ai_managed','rules'];
 export function need(ok,message){if(!ok)throw Error(message);}

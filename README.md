@@ -45,7 +45,7 @@ node bin/cli.js export --job quay-job --out quay-export
 
 打开 `quay-export/preview/preview.html`，在右栏搜索「苏州博物馆本馆」。可切换平面与旋转白模，点击「检查建筑分类」查看每一项的部位、判断和来源。四张 PNG 及关系表位于 `quay-export/analyze/` 下。`manifest.json` 记录文件哈希、分类证据回执、审核人及版本。
 
-在检出的工具目录执行 `npm install -g .`，或下载发行包并执行 `npm install -g ./map-edit-assist-1.4.0.tgz`。安装后可从任意目录运行以下命令。
+在检出的工具目录执行 `npm install -g .`，或下载发行包并执行 `npm install -g ./map-edit-assist-1.4.1.tgz`。安装后可从任意目录运行以下命令。
 
 ```sh
 map-edit-assist example --out quay.json

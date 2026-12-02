@@ -38,3 +38,10 @@ test('a hit distinguishes water, building, roof height and the contributing occl
   reports.occlusion.rows=[{frontParcel:'p',backParcel:'q',frontParts:['A'],backParts:['B'],sourceFraction:.1,fraction:.7}];
   const overlay=inspectHit(scene,{pick:'cover:0'},'occlusion',k=>reports[k]);assert.match(overlay.definition,/10%/);assert.doesNotMatch(overlay.definition,/70%/);
 });
+test('picking a road shows entrance paths using its footprint; corner-only contacts stay out',()=>{
+  const road={id:'r',name:'Road',rect:[0,0,2,2]},scene={parcels:[],roads:[road],units:{horizontal:'m',vertical:'m'}};
+  const edge=(from,to,path)=>({from,to,path,distance:2});
+  const reports={roofElevation:{peaks:[]},occlusion:{rows:[],roads:[]},functionalZones:{rows:[]},
+    streetConnectivity:{gates:[],isolated:[],nearby:[],rows:[edge('A','B',[[-1,1],[3,1]]),edge('C','D',[[-1,-1],[0,0]])]}};
+  const info=inspectHit(scene,{id:'r'},'',k=>reports[k]);assert.equal(info.sections.length,1);assert.match(info.sections[0].text,/A → B/);assert.doesNotMatch(info.sections[0].text,/C → D/);
+});

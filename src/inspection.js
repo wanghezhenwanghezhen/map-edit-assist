@@ -1,4 +1,16 @@
 import {kinds} from './geometry.js';
+// Positive overlap distinguishes travel along a road from a single corner touch.
+function crossesRoad(a,b,rect){
+  if(a[0]===b[0]&&a[1]===b[1])return false;
+  let start=0,end=1;
+  for(let axis=0;axis<2;axis++){
+    const step=b[axis]-a[axis],lo=rect[axis],hi=lo+rect[axis+2];
+    if(step===0){if(a[axis]<lo||a[axis]>hi)return false;continue;}
+    const t0=(lo-a[axis])/step,t1=(hi-a[axis])/step;
+    start=Math.max(start,Math.min(t0,t1));end=Math.min(end,Math.max(t0,t1));
+  }
+  return end-start>1e-8;
+}
 export function inspectHit(scene,hit,mode,getReport){
   const objects=new Map([...scene.parcels,...(scene.roads??[]),...(scene.sites??[])].map(p=>[p.id,p]));
   const name=id=>objects.get(id)?.name??id;
@@ -42,7 +54,9 @@ export function inspectHit(scene,hit,mode,getReport){
       if(peaks.length)add(k,brief(peaks.map(p=>who(p)+' '+amount(p.z)+' '+zunit)));
     }else if(k==='streetConnectivity'){
       const gates=r.gates.filter(g=>ids.has(g.parcelId));
-      const routes=[...r.rows,...r.nearby].filter(e=>ids.has(e.from)||ids.has(e.to));
+      const roadBounds=(scene.roads??[]).filter(road=>ids.has(road.id)&&road.rect).map(road=>road.rect);
+      const routes=[...r.rows,...r.nearby].filter(e=>ids.has(e.from)||ids.has(e.to)||
+        roadBounds.some(rect=>e.path.some((b,i)=>i>0&&crossesRoad(e.path[i-1],b,rect))));
       const seen=new Set(),items=[];
       for(const e of routes){const key=JSON.stringify([e.from,e.to]);if(!seen.has(key)){items.push(streetText(e));seen.add(key);}}
       if(!items.length)items.push(...gates.map(g=>name(g.parcelId)+' 有沿街入口'));
