@@ -1,7 +1,7 @@
 {
   "schema": "map-edit-assist.platform/1",
   "id": "map-edit-assist",
-  "version": "1.4.1",
+  "version": "1.4.2",
   "transport": {
     "protocol": "stdio-mcp",
     "command": "map-edit-assist-mcp",

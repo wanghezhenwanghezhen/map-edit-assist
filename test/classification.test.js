@@ -3,12 +3,30 @@ import os from 'node:os';
 import path from 'node:path';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {checkAxis} from '../src/classification.js';
+import {checkAxis,classificationVocabulary} from '../src/classification.js';
 import {manageClassification} from '../src/classification-host.js';
 import {serveClassification} from '../src/classification-server.js';
 import {run,status,exportJob} from '../src/workflow.js';
 
 const example=JSON.parse(fs.readFileSync(new URL('../examples/quay.json',import.meta.url)));
+test('default and both Suzhou profiles use the complete host axes in authored order',()=>{
+  const expected={
+    category:['地标建筑','商店建筑','居民区','装饰建筑','公共景观'],
+    space:['单体','联体','建筑组团','院落组群','街区','室外场地'],
+    design:['古建','折衷主义设计／改造','现代性建筑','参数化设计','自然景观']
+  };
+  const batch=JSON.parse(fs.readFileSync(new URL('../examples/batch/project.json',import.meta.url)));
+  assert.deepEqual(classificationVocabulary(),expected);
+  assert.deepEqual(example.profile.vocabulary,expected);assert.deepEqual(batch.profile.vocabulary,expected);
+  const custom=classificationVocabulary({space:['集合']});assert.deepEqual(custom,{...expected,space:['集合']});
+  const rows=JSON.parse(fs.readFileSync(new URL('../examples/batch/buildings.json',import.meta.url))).rows;
+  for(const p of rows){
+    const main=example.parcels.find(item=>item.id===p.id);
+    assert.deepEqual(p.classificationStudy,main.classificationStudy);
+    const claim=p.classificationStudy.axes.category;
+    assert.equal(claim.value,'地标建筑');assert.equal(checkAxis('category',claim,new Set(p.classificationStudy.sources.map(s=>s.id)),expected),null);
+  }
+});
 const claims=(job,board,action,records)=>({job,action,revision:board.revision,hash:board.hash,reviewer:'test fixture',records});
 function fixture(t){
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'map-class-test-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));

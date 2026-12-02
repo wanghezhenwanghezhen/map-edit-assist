@@ -45,7 +45,7 @@ node bin/cli.js export --job quay-job --out quay-export
 
 打开 `quay-export/preview/preview.html`，在右栏搜索「苏州博物馆本馆」。可切换平面与旋转白模，点击「检查建筑分类」查看每一项的部位、判断和来源。四张 PNG 及关系表位于 `quay-export/analyze/` 下。`manifest.json` 记录文件哈希、分类证据回执、审核人及版本。
 
-在检出的工具目录执行 `npm install -g .`，或下载发行包并执行 `npm install -g ./map-edit-assist-1.4.1.tgz`。安装后可从任意目录运行以下命令。
+在检出的工具目录执行 `npm install -g .`，或下载发行包并执行 `npm install -g ./map-edit-assist-1.4.2.tgz`。安装后可从任意目录运行以下命令。
 
 ```sh
 map-edit-assist example --out quay.json
@@ -63,6 +63,8 @@ map-edit-assist export --job quay-job --out quay-export
 | 2 | 空间构成 `space` | 沿用第一步确认的对象边界，查总平、建筑之间的连接、庭院与入口。馆名相同的多栋楼可以组成一个组团。 |
 | 3 | 设计取向 `design` | 对照前两步的实体及部位，查建造、改造记录与建筑师说明，解释哪些构造或空间组织支撑判断。 |
 
+默认筛选按项目词表依次列出全部选项，当前地图没有实例的类别也可点选。每轴的“全部”清除该轴限制。设计取向匹配主取向及有部位证据的辅助取向。
+
 **“古建”怎样填写。** 本示例沿用五个同级设计取向，即古建、折衷主义设计／改造、现代性建筑、参数化设计和自然景观。主取向与辅助取向共用这张词表。其他项目可在 `profile.vocabulary` 定义自己的三轴词表。
 
 | 设计字段 | 填写方法 |
@@ -71,7 +73,7 @@ map-edit-assist export --job quay-job --out quay-export
 | `design.secondary[]` | 整体设计属于“折衷主义设计／改造”，且资料证实某座旧殿实际保留时，可给这座旧殿另记“古建”，在该项内细分“中国古建”。每项都要填写具体部位、理由和来源。这个组合取决于具体项目。 |
 | `design.influences[]` | 现当代建筑借用传统园林、屋面或色彩语言时，在相应部位记录影响元素。辅助取向只用于有独立设计依据的实体或部位。 |
 
-苏州博物馆本馆采用 **文化建筑 → 院落组群 → 现代性建筑**。主庭院借鉴苏州古典园林，墙面与屋面呼应江南民居，两项分别保存在 `influences`。上海三联书店苏州平江路店归入“折衷主义设计／改造”中的既有建筑改造分支，细分写明原办公楼改作书店。打开输入 JSON 可看完整来源和逐项理由。[本馆设计方](https://pei-architects.com/projects/suzhou-museum/) · [书店设计者访谈](https://www.thepaper.cn/newsDetail_forward_29708721) · [示例数据](examples/quay.json)
+苏州博物馆本馆采用 **地标建筑 → 院落组群 → 现代性建筑**。主庭院借鉴苏州古典园林，墙面与屋面呼应江南民居，两项分别保存在 `influences`。上海三联书店苏州平江路店归入“折衷主义设计／改造”中的既有建筑改造分支，细分写明原办公楼改作书店。打开输入 JSON 可看完整来源和逐项理由。[本馆设计方](https://pei-architects.com/projects/suzhou-museum/) · [书店设计者访谈](https://www.thepaper.cn/newsDetail_forward_29708721) · [示例数据](examples/quay.json)
 
 ### 大模型取证与一个人工复核窗口
 
@@ -104,7 +106,7 @@ map-edit-assist classification --job project-job --serve --open
 ```sh
 map-edit-assist run --input quay.json --job manual-job
 map-edit-assist status --job manual-job --stage classify
-map-edit-assist review --job manual-job --revision suzhou-studies-2026-12-02.1 --stage classify --hash HASH --decision approve --actor-type human --evidence observations.json --reviewer designer --reason "已核对当前分类表"
+map-edit-assist review --job manual-job --revision suzhou-studies-2026-12-02.2 --stage classify --hash HASH --decision approve --actor-type human --evidence observations.json --reviewer designer --reason "已核对当前分类表"
 map-edit-assist run --input quay.json --job manual-job
 ```
 

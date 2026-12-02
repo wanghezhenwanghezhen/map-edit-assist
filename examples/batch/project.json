@@ -2,8 +2,8 @@
   "mapMeta": {"city":"苏州","example":true,"partial":true,"updatedAt":"2026-12-02"},
   "mapId": "suzhou-museum-batch",
   "title": "苏州博物馆两馆 · 批量组图",
-  "revision": "museum-batch-01",
-  "profileVersion": "suzhou-classification/1",
+  "revision": "museum-batch-02",
+  "profileVersion": "suzhou-classification/2",
   "units": {
     "horizontal": "m",
     "vertical": "m",
@@ -15,7 +15,7 @@
         "地标建筑",
         "商店建筑",
         "居民区",
-        "文化建筑",
+        "装饰建筑",
         "公共景观"
       ],
       "space": [

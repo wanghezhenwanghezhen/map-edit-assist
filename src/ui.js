@@ -6,7 +6,8 @@ let view={...initial,...payload.view,camera:{...defaultCam,...payload.view?.came
 let inspected=null;
 const presetAxes={city:'城市特色',design:'设计补充'};
 function tags(p,axis){
-  if(['category','space','design'].includes(axis))return [p.classification[axis]].filter(Boolean);
+  if(axis==='design')return [p.classification.design,...(p.classification.aux??[]),...(p.classification.secondary??[]).map(v=>v.value)];
+  if(axis==='category'||axis==='space')return [p.classification[axis]];
   return (p.designTags??[]).map(t=>t.ref);
 }
 function groupButtons(parent,key,title,options){
@@ -15,14 +16,17 @@ function groupButtons(parent,key,title,options){
   for(const {value,label,description} of options){
     const b=document.createElement('button');b.type='button';b.dataset.axis=key;b.dataset.value=value;b.textContent=label;
     b.setAttribute('aria-pressed','false');if(description)b.title=description;
-    b.onclick=()=>{const active=new Set(filters[key]??[]);active.has(value)?active.delete(value):active.add(value);filters[key]=[...active];refresh();};
+    b.onclick=()=>{
+      const active=new Set(filters[key]??[]);
+      if(!value)active.clear();else if(active.has(value))active.delete(value);else active.add(value);
+      filters[key]=[...active];refresh();
+    };
     chips.append(b);
   }
   parent.append(field);
 }
 for(const [key,title] of Object.entries({category:'建筑类别',space:'空间构成',design:'设计取向'})){
-  const values=[...new Set(scene.parcels.flatMap(p=>tags(p,key)))].sort();
-  groupButtons(el('axes'),key,title,values.map(value=>({value,label:value})));
+  groupButtons(el('axes'),key,title,[{value:'',label:'全部'},...payload.vocabulary[key].map(value=>({value,label:value}))]);
 }
 const extras=document.createElement('details'),summary=document.createElement('summary');summary.textContent='设计取向补充项';extras.append(summary);el('axes').append(extras);
 for(const [axis,title] of Object.entries(presetAxes)){
@@ -30,7 +34,12 @@ for(const [axis,title] of Object.entries(presetAxes)){
   if(pack)groupButtons(sub,'preset-'+axis,pack.title,pack.terms.map(t=>({value:pack.id+'@'+pack.version+'/'+t.id,label:t.label,description:t.definition+' · '+t.guidance})));
   else{const hint=document.createElement('small');hint.textContent='本图尚未接入'+title+'预制包';sub.append(hint);}
 }
-function syncChips(){for(const b of el('axes').querySelectorAll('button[data-axis]'))b.setAttribute('aria-pressed',!!filters[b.dataset.axis]?.includes(b.dataset.value));}
+function syncChips(){
+  for(const b of el('axes').querySelectorAll('button[data-axis]')){
+    const active=filters[b.dataset.axis]??[];
+    b.setAttribute('aria-pressed',b.dataset.value?active.includes(b.dataset.value):active.length===0);
+  }
+}
 function download(filename,data,type='application/json'){const a=document.createElement('a'),url=URL.createObjectURL(new Blob([data],{type}));a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 function state(){return {mapId:scene.mapId,revision:scene.revision,view:{...view,visible:visible.map(p=>p.id)},kind,query,filters,hidden:[...hidden],zoneFilter};}
 function select(id){view.selected=id;inspected={id};refresh();}

@@ -1,6 +1,17 @@
 // The axes describe one object at equal rank. Evaluation order controls the research questions.
 export const axisOrder = ['category', 'space', 'design'];
 export const axisNames = {category:'建筑类别', space:'空间构成', design:'设计取向'};
+const defaultVocabulary = {
+  category:['地标建筑','商店建筑','居民区','装饰建筑','公共景观'],
+  space:['单体','联体','建筑组团','院落组群','街区','室外场地'],
+  design:['古建','折衷主义设计／改造','现代性建筑','参数化设计','自然景观']
+};
+export function classificationVocabulary(overrides={}){
+  return Object.fromEntries(axisOrder.map(axis=>{
+    const values=overrides?.[axis];
+    return [axis,Array.isArray(values)&&values.length?[...values]:[...defaultVocabulary[axis]]];
+  }));
+}
 export const questions = {
   category:'核对同名对象、地点、范围和实际用途。地标角色另查现实中的识别或导航依据。',
   space:'在第一项确定的对象范围内查总平面、楼栋关系、院落与入口。',

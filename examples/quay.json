@@ -2,11 +2,11 @@
   "mapMeta": {"city":"苏州","example":true,"partial":true,"updatedAt":"2026-12-02"},
   "mapId": "suzhou-study-map",
   "title": "苏州书店、园林与博物馆 · 教学示意图",
-  "revision": "suzhou-studies-2026-12-02.1",
-  "profileVersion": "suzhou-classification/1",
+  "revision": "suzhou-studies-2026-12-02.2",
+  "profileVersion": "suzhou-classification/2",
   "profile": {
     "vocabulary": {
-      "category": ["地标建筑", "商店建筑", "居民区", "文化建筑", "公共景观"],
+      "category": ["地标建筑", "商店建筑", "居民区", "装饰建筑", "公共景观"],
       "space": ["单体", "联体", "建筑组团", "院落组群", "街区", "室外场地"],
       "design": ["古建", "折衷主义设计／改造", "现代性建筑", "参数化设计", "自然景观"]
     }
@@ -258,7 +258,7 @@
       "color": "#d7dbcf",
       "planningAction": "building",
       "classification": {
-        "category": "文化建筑",
+        "category": "地标建筑",
         "space": "院落组群",
         "design": "现代性建筑",
         "aux": []
@@ -270,7 +270,7 @@
             "id": "museum-guide",
             "title": "苏州博物馆 · 苏博建筑",
             "url": "https://dx.szmuseum.com/views/NewsDetails.aspx?guid=b217b8f4-9ae5-492d-b21e-334d72367947",
-            "note": "馆方介绍了2006年开放的贝聿铭设计部分。中央大厅衔接前后庭院，两翼布置展区，大厅由钢构和玻璃引入天光。"
+            "note": "馆方将2006年开放的贝聿铭馆舍列为苏州古城的标志性公共建筑。中央大厅衔接前后庭院，两翼布置展区，大厅由钢构和玻璃引入天光。"
           },
           {
             "id": "museum-architect",
@@ -281,12 +281,18 @@
         ],
         "axes": {
           "category": {
-            "value": "文化建筑",
-            "reason": "苏州博物馆以收藏、研究和展示地方历史文化为主要职能。",
+            "value": "地标建筑",
+            "reason": "馆方明确指出贝聿铭设计的本馆在苏州古城具有标志性。",
             "sourceIds": [
-              "museum-guide",
-              "museum-architect"
-            ]
+              "museum-guide"
+            ],
+            "landmarkRole": {
+              "scope": "苏州古城东北街的博物馆与园林文化片区",
+              "reason": "本馆以中央大厅、庭院和深色几何屋顶形成可辨认的馆舍形象，馆方将其作为古城文化建筑的代表。",
+              "sourceIds": [
+                "museum-guide"
+              ]
+            }
           },
           "space": {
             "value": "院落组群",
@@ -410,7 +416,7 @@
       "color": "#ccdbd8",
       "planningAction": "building",
       "classification": {
-        "category": "文化建筑",
+        "category": "地标建筑",
         "space": "建筑组团",
         "design": "现代性建筑",
         "aux": []
@@ -429,15 +435,28 @@
             "title": "苏州博物馆 · 基本陈列（西馆）",
             "url": "https://dx.szmuseum.com/views/NewsDetails.aspx?guid=7543ca69-e4db-47b6-a418-f3a1b4776b08",
             "note": "馆方列出基本陈列与教育空间，包含国际合作展厅和面向青少年的探索体验馆。"
+          },
+          {
+            "id": "west-landmark",
+            "title": "苏州博物馆 · 苏州博物馆西馆项目获评鲁班奖（苏州市文广旅局发布）",
+            "url": "https://wglj.suzhou.gov.cn/szwhgdhlyj/gzdt/202312/1f39e724f8994bb5baa0aa04b3dddc39.shtml",
+            "note": "馆方明确指称已开放的西馆具有文化地标作用，说明它位于狮山文化广场，展厅由十个立方体组成。"
           }
         ],
         "axes": {
           "category": {
-            "value": "文化建筑",
-            "reason": "基本陈列、国际合作展厅与青少年教育共同构成博物馆的公共文化用途。",
+            "value": "地标建筑",
+            "reason": "馆方将狮山文化广场内的西馆馆舍列作文化地标。",
             "sourceIds": [
-              "west-museum"
-            ]
+              "west-landmark"
+            ],
+            "landmarkRole": {
+              "scope": "苏州城西狮山文化广场的西馆馆舍",
+              "reason": "十个相连方体标识西馆。馆方在开馆后的项目回顾中明确评价了这座馆舍的地标作用。",
+              "sourceIds": [
+                "west-landmark"
+              ]
+            }
           },
           "space": {
             "value": "建筑组团",

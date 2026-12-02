@@ -1,8 +1,8 @@
 import {footprint} from './geometry.js';
-import {assess,hints} from './classification.js';
+import {assess,hints,classificationVocabulary} from './classification.js';
 import {candidateState,skillRegistry} from './platform-skills.js';
 import {validateDesignPacks} from './design-presets.js';
-export const VERSION='1.4.1';
+export const VERSION='1.4.2';
 export const stages=['classify','research','inventory','massing','preview','analyze'];
 export const modes=['manual','ai_managed','rules'];
 export function need(ok,message){if(!ok)throw Error(message);}
@@ -36,7 +36,7 @@ export function validate(input) {
   return input;
 }
 export function classify(p,profile={},finding){
-  const advice=finding??assess({id:p.id,name:p.name,subject:p.realWorldSubject??p.name,study:p.classificationStudy,hints:hints(p,profile),vocabulary:profile.vocabulary});
+  const advice=finding??assess({id:p.id,name:p.name,subject:p.realWorldSubject??p.name,study:p.classificationStudy,hints:hints(p,profile),vocabulary:classificationVocabulary(profile.vocabulary)});
   const {subject,axes,sources,searches,researcher}=advice;
   return {id:p.id,name:p.name,no:p.no,raw:p.raw??p.classification??{},classification:advice.classification,
     classificationEvidence:{subject,axes,sources,searches,researcher},hints:advice.hints,

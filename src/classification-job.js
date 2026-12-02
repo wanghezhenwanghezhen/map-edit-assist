@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import {assess,axisOrder,axisNames,hints,questions,checkAxis,sourceUsable} from './classification.js';
+import {assess,axisOrder,axisNames,hints,questions,checkAxis,sourceUsable,classificationVocabulary} from './classification.js';
 import {sha,stable,withJob} from './files.js';
 import {need} from './model.js';
 const hash=v=>sha(stable(v));
@@ -9,7 +9,7 @@ export function prepareBoard(s,input,notes=new Map()) {
   const items=input.parcels.map(p=>{
     const row={id:p.id,name:p.name,subject:p.realWorldSubject??p.name,
       context:{location:p.location??input.location,use:p.use,planningAction:p.planningAction,facts:p.facts??[],...(notes.get(p.id)?.length?{skillNotes:notes.get(p.id)}:{})},
-      hints:hints(p,input.profile),vocabulary:input.profile?.vocabulary??{},study:p.classificationStudy??null};
+      hints:hints(p,input.profile),vocabulary:classificationVocabulary(input.profile?.vocabulary),study:p.classificationStudy??null};
     const signature=hash([row,input.profileVersion]);
     const searches=row.study?.searches;
     const previousSearches=row.study?.subject===row.subject&&text(row.study.researcher)&&Array.isArray(searches)&&searches.every(a=>text(a?.query)&&text(a?.outcome))?searches:[];
