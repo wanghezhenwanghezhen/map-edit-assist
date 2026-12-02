@@ -1,6 +1,6 @@
 # Map Edit Assist · 地图编辑辅助
 
-把建筑制作清单编成可复核的地块、白模和分析图。命令行和 stdio MCP 调用同一内核。每份离线预览都包含项目数据、几何、交互代码和可下载的 GLB。内置示例「青汀街区」含 8 个虚构地块，以米为单位。
+把建筑制作清单编成可复核的地块、白模和分析图。命令行和 stdio MCP 调用同一内核。苏州示例包含四处可查证的真实场所。分类可逐项查看来源。地块、道路、入口及白模尺寸采用原创教学示意，模型单位为米。
 
 ## 安装并出图
 
@@ -13,15 +13,50 @@ node bin/cli.js run --input examples/quay.json --job quay-job --mode rules
 node bin/cli.js export --job quay-job --out quay-export
 ```
 
-打开 `quay-export/preview/preview.html`。在右栏输入「水尺院」，可在平面与旋转白模之间切换，查看三栋构件及其高程。选择空间联通，可查看登记入口和沿路路径。清空筛选恢复全图。四张 PNG 及对应的 `result.json` 位于 `quay-export/analyze/` 的四个子目录。导出清单 `manifest.json` 提供 SHA-256、计算版本、审核状态和历史记录。
+打开 `quay-export/preview/preview.html`，在右栏搜索「苏州博物馆本馆」。可切换平面与旋转白模，点击「检查建筑分类」查看每一项的部位、判断和来源。四张 PNG 及关系表位于 `quay-export/analyze/` 下。`manifest.json` 记录文件哈希、分类证据回执、审核人及版本。
 
-如需从任意工作目录启动，在已经检出的工具目录执行 `npm install -g .`，或用 `npm install -g ./map-edit-assist-1.0.1.tgz` 安装发行文件。之后运行：
+在检出的工具目录执行 `npm install -g .`，或下载发行包并执行 `npm install -g ./map-edit-assist-1.1.0.tgz`。安装后可从任意目录运行以下命令。
 
 ```sh
 map-edit-assist example --out quay.json
 map-edit-assist run --input quay.json --job quay-job --mode rules
 map-edit-assist export --job quay-job --out quay-export
 ```
+
+## 建筑怎样分类
+
+示例和真实清单共用同一套判定流程。先确定现实对象、地点和取样范围。同一机构的本馆与西馆分别取证。故事名或游戏内代称可用 `realWorldSubject` 指向现实原型。原型仍有歧义时，保留未知并记录需要人补充的具体信息。
+
+| 判读顺序 | 同级字段 | 需要核对的事实 |
+| --- | --- | --- |
+| 1 | 建筑类别 `category` | 确认对象和主要用途。选择地标建筑还要填写识别范围、被用作参照的现实依据和出处。 |
+| 2 | 空间构成 `space` | 沿用第一步确认的对象边界，查总平、建筑之间的连接、庭院与入口。馆名相同的多栋楼可以组成一个组团。 |
+| 3 | 设计取向 `design` | 对照前两步的实体及部位，查建造、改造记录与建筑师说明，解释哪些构造或空间组织支撑判断。 |
+
+**“古建”怎样填写。** 本示例沿用五个同级设计取向，即古建、折衷主义设计／改造、现代性建筑、参数化设计和自然景观。主取向与辅助取向共用这张词表。其他项目可在 `profile.vocabulary` 定义自己的三轴词表。
+
+| 设计字段 | 填写方法 |
+| --- | --- |
+| `design.value`、`design.detail` | 主体确属古建时，主取向可填“古建”，细分可写“中国古建”，有足够资料时再写具体时代、地域或类型。细分只解释所属的取向。 |
+| `design.secondary[]` | 整体设计属于“折衷主义设计／改造”，且资料证实某座旧殿实际保留时，可给这座旧殿另记“古建”，在该项内细分“中国古建”。每项都要填写具体部位、理由和来源。这个组合取决于具体项目。 |
+| `design.influences[]` | 现当代建筑借用传统园林、屋面或色彩语言时，在相应部位记录影响元素。辅助取向只用于有独立设计依据的实体或部位。 |
+
+苏州博物馆本馆采用 **文化建筑 → 院落组群 → 现代性建筑**。主庭院借鉴苏州古典园林，墙面与屋面呼应江南民居，两项分别保存在 `influences`。上海三联书店苏州平江路店归入“折衷主义设计／改造”中的既有建筑改造分支，细分写明原办公楼改作书店。打开输入 JSON 可看完整来源和逐项理由。[本馆设计方](https://pei-architects.com/projects/suzhou-museum/) · [书店设计者访谈](https://www.thepaper.cn/newsDetail_forward_29708721) · [示例数据](examples/quay.json)
+
+### 大模型取证与一个人工复核窗口
+
+已有证据齐全时可离线运行。只有名称、用途默认值或旧三轴标签时，任务停在 `awaiting_research`。宿主 Agent 调用 MCP 的 `classification`（`action: "list"`），自行检索并逐项判断，再用 `action: "submit"` 交回查询、结果、引用、理由和剩余疑点。可分批提交。服务不可用时保留研究请求，待恢复后续查。[研究记录格式与步骤](skills/map-edit-assist/SKILL.md)
+
+已安装且登录 Codex CLI、可使用实时搜索的用户，也可用以下入口直接运行。该选项会将待查对象与其研究上下文送交本机配置的 Codex。其他项目资料保存在本地作业中。
+
+```sh
+map-edit-assist run --input list.json --job project-job --mode rules --research-with codex
+map-edit-assist classification --job project-job --serve --open
+```
+
+全批检索结束后，仍未解决的对象和轴统一进入一个窗口。交互终端自动打开，MCP 宿主在 `awaiting_human` 时调用一次 `classification` 的 `open`。人可逐项填写判断、现实依据和理由，也可保留未知并说明原因。已完成分类可随时在窗口内抽查。保存后按原请求重算受影响的制作单、白模和分析图。人工签名项目需通过签名回执导入。仅需显示本地地址时使用 `--serve`。
+
+导出的 `classify/classification-review.html` 和预览里的「检查建筑分类」支持离线检查和下载决定。在交互终端执行 `map-edit-assist classification --job JOB --packet classification-decisions.json` 导入当前批次。回执绑定输入修订和批次哈希，旧窗口提交会要求重新载入。分类人审的签名对象为 `{jobId,action:"human",revision,hash,reviewer,records}`，签名编码见下文。
 
 ## 阶段与审核
 
@@ -39,7 +74,7 @@ map-edit-assist export --job quay-job --out quay-export
 ```sh
 map-edit-assist run --input quay.json --job manual-job
 map-edit-assist status --job manual-job --stage classify
-map-edit-assist review --job manual-job --revision design-01 --stage classify --hash HASH --decision approve --actor-type human --evidence observations.json --reviewer designer --reason "已核对当前分类表"
+map-edit-assist review --job manual-job --revision suzhou-studies-2026-12-02.1 --stage classify --hash HASH --decision approve --actor-type human --evidence observations.json --reviewer designer --reason "已核对当前分类表"
 map-edit-assist run --input quay.json --job manual-job
 ```
 
@@ -71,9 +106,9 @@ map-edit-assist run --input quay.json --job manual-job
 | --- | --- |
 | mapId / revision / profileVersion | 项目身份、输入修订、规则版本。地块使用稳定的 id 连接制作单、白模和关系表 |
 | units | horizontal 与 vertical 分别为 m 或 U。不同坐标单位须提供正的 verticalToHorizontal，使投影共用水平坐标尺度 |
-| profile | defaults、byUse 和 aliases 可指定三轴默认标签、按用途分类及别名；逐块显式分类优先。原值保存在 raw |
+| profile | vocabulary 给出三轴允许值。defaults、byUse、aliases 只给出候选，供检索定位。原值保存在 raw |
 | parcels | 至少有 id 与 name。rect 用向东 x、向南 y、宽、深表示轴对齐矩形。重复名称用不同 id 区分 |
-| classification | category、space、design、aux 数组。未判定的主标签写 unknown 并列入缺口 |
+| classification / classificationStudy | 前者保留旧标签供参考。后者提供 subject、researcher、sources、axes 与 uncertainty。每项结论关联理由及 sourceIds。待核写入 gaps |
 | planningAction | building 建筑、resolve_use 核用途、landscape 场地或 reserve 留白。reserve 跳过建筑体量 |
 | entrance / entryHint | 前者登记门点，后者给出入口构件参考点。无法接入共边马路的地块单列。可用 entranceSource 保存源推定说明 |
 | members | id、name、group、role、material 等。独立栋使用独立 group，附属体使用宿主的 group。role 可为 building、terrain、ground、water、site 或 embedded |
@@ -120,7 +155,7 @@ map-edit-assist run --input quay.json --job manual-job
 {"mcpServers":{"map-edit-assist":{"command":"map-edit-assist-mcp","args":[]}}}
 ```
 
-MCP 暴露 run、status、inspect、review、export。参数与 CLI 对应，使用 camelCase，数组直接传 JSON，`view` 为对象。CLI 在 stdout 写 JSON，失败时用 stderr 和非零退出码。Agent 的操作指引在 [SKILL.md](skills/map-edit-assist/SKILL.md)。工具在选定的本地 job 和导出目录工作，地图宿主可自行读回 manifest 决定是否接入。
+MCP 暴露 run、classification、status、inspect、review、export。参数使用 camelCase，数组直接传 JSON，`view` 为对象。CLI 在 stdout 写 JSON，失败时用 stderr 和非零退出码。工具在选定的本地 job 和导出目录工作，地图宿主可读回 manifest。 [Agent 操作指引](skills/map-edit-assist/SKILL.md)
 
 ## 许可
 

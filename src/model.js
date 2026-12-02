@@ -1,5 +1,6 @@
 import {footprint} from './geometry.js';
-export const VERSION='1.0.1';
+import {assess,hints} from './classification.js';
+export const VERSION='1.1.0';
 export const stages=['classify','research','inventory','massing','preview','analyze'];
 export const modes=['manual','ai_managed','rules'];
 export function need(ok,message){if(!ok)throw Error(message);}
@@ -29,12 +30,12 @@ export function validate(input) {
   for(const [k,v] of Object.entries(input.camera??{}))if(['azimuth','elevation'].includes(k))need(number(v),'Invalid camera '+k);
   return input;
 }
-export function classify(p,profile={}){
-  const source=p.classification??{}, raw=p.raw??source;
-  const defaults={...profile.defaults,...profile.byUse?.[p.use]};
-  const tag=k=>{const v=source[k]??defaults[k]??'unknown';return profile.aliases?.[k]?.[v]??v;};
-  const c={category:tag('category'),space:tag('space'),design:tag('design'),aux:[...new Set((source.aux??defaults.aux??[]).map(v=>profile.aliases?.design?.[v]??v))]};
-  return {id:p.id,name:p.name,no:p.no,raw,classification:c,planningAction:p.planningAction??defaults.planningAction??'building',gaps:Object.keys(c).filter(k=>c[k]==='unknown')};
+export function classify(p,profile={},finding){
+  const advice=finding??assess({id:p.id,name:p.name,subject:p.realWorldSubject??p.name,study:p.classificationStudy,hints:hints(p,profile),vocabulary:profile.vocabulary});
+  const {subject,axes,sources,searches,researcher}=advice;
+  return {id:p.id,name:p.name,no:p.no,raw:p.raw??p.classification??{},classification:advice.classification,
+    classificationEvidence:{subject,axes,sources,searches,researcher},hints:advice.hints,
+    planningAction:p.planningAction??profile.byUse?.[p.use]?.planningAction??profile.defaults?.planningAction??'building',gaps:advice.gaps};
 }
 export function research(p,classified,extra=[]) {
   const needs=[...new Set([...(p.needs??[]),...(classified.planningAction==='resolve_use'?['use']:[])])], facts=[];
@@ -60,7 +61,7 @@ export function inventory(p,c,r){
     if(item.heightM==null&&new Set(candidates.map(f=>f.value)).size===1){item.heightM=candidates[0].value;item.dimensionSource=candidates[0];}
     return item;
   });
-  return {id:p.id,no:p.no,name:p.name,rect:p.rect,color:p.color,classification:c.classification,
+  return {id:p.id,no:p.no,name:p.name,rect:p.rect,color:p.color,classification:c.classification,classificationEvidence:c.classificationEvidence,
     raw:c.raw,planningAction:c.planningAction,use:p.use,zone:p.zone,priority:p.priority,landscape:p.landscape,publicUse:p.publicUse,
     entrance:p.entrance,entranceStatus:p.entranceStatus,entranceSource:p.entranceSource,entryHint:p.entryHint,host:p.host,neighbors:p.neighbors??[],productionMembers:p.productionMembers,arrangement:p.arrangement,acceptance:p.acceptance,members,facts:r.facts,
     gaps:[...new Set([...c.gaps,...r.gaps,...(p.rect?[]:['rect'])])],checks:p.checks??['Verify boundary, entrance, member roles and dimensions']};

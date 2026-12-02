@@ -4,9 +4,30 @@ import path from 'node:path';
 import {run,status,review,exportJob} from '../src/workflow.js';
 import {inspect} from '../src/inspect.js';
 import readline from 'node:readline/promises';
-export const operations={run,status,inspect,review,export:exportJob};
+import {manageClassification} from '../src/classification-host.js';
+import {serveClassification,openReviewWindow} from '../src/classification-server.js';
+import {researchWithCodex} from '../src/codex-research.js';
+const windows=new Map();
+async function showClassification(job,open){
+  // Reuse one window address for all parcels in a job.
+  const key=path.resolve(job);
+  if(!windows.has(key))windows.set(key,await serveClassification(key));
+  const {url,server}=windows.get(key);
+  if(open)try{await openReviewWindow(url);}catch(error){server.close();windows.delete(key);throw error;}
+  return {url,close:()=>server.close()};
+}
+async function classification(opt,channel={}){
+  if(opt.action==='open'){
+    const board=await manageClassification({job:opt.job});
+    if(board.state==='awaiting_research')throw Error('Finish the research batch before opening the human decision window');
+    const ui=await showClassification(opt.job,true);if(channel.agentOnly)windows.get(path.resolve(opt.job)).server.unref();
+    return {state:board.state,opened:true};
+  }
+  return manageClassification(opt,channel);
+}
+export const operations={run,status,inspect,classification,review,export:exportJob};
 export function parse(argv) {
-  const opts={},bool=new Set(['online','history','refreshEvidence']);
+  const opts={},bool=new Set(['online','history','refreshEvidence','serve','open']);
   for(let i=0;i<argv.length;i++){
     const arg=argv[i];if(!arg.startsWith('--'))throw Error('Unexpected argument '+arg);
     const key=arg.slice(2).replace(/-([a-z])/g,(_,c)=>c.toUpperCase());
@@ -22,15 +43,37 @@ import {fileURLToPath} from 'node:url';
 if(process.argv[1]&&fs.realpathSync(process.argv[1])===fs.realpathSync(fileURLToPath(import.meta.url))){
   try{const [command,...args]=process.argv.slice(2);
     if(command==='example'){const out=parse(args).out??'quay.json';fs.copyFileSync(new URL('../examples/quay.json',import.meta.url),out,fs.constants.COPYFILE_EXCL);console.log(JSON.stringify({input:path.resolve(out)}));}
-    else if(!command||['--help','help'].includes(command))console.log('map-edit-assist example --out quay.json\nmap-edit-assist run --input quay.json --job JOB [--mode manual|ai_managed|rules] [--until STAGE] [--parcels ID,ID] [--analyses KIND,KIND] [--view FILE] [--expected-revision REV] [--online]\nmap-edit-assist status --job JOB [--stage STAGE] [--id PARCEL] [--history]\nmap-edit-assist review --job JOB --revision REV --stage STAGE [--id PARCEL] --hash SHA --decision approve|revise|defer --actor-type human|agent --reviewer NAME --reason TEXT --evidence FILE\nmap-edit-assist inspect --job JOB --stage STAGE --hash FILE_SHA [--field KEY] [--offset N] [--limit N]\nmap-edit-assist export --job JOB --out NEW_DIR [--stage STAGE]');
+    else if(!command||['--help','help'].includes(command))console.log([
+      'map-edit-assist example --out suzhou.json',
+      'map-edit-assist run --input INPUT --job JOB [--mode manual|ai_managed|rules] [--until STAGE] [--parcels ID,ID] [--analyses KIND,KIND] [--view FILE] [--expected-revision REV] [--online] [--research-with codex]',
+      'map-edit-assist classification --job JOB [--serve --open | --packet FILE | --research-with codex]',
+      'map-edit-assist status --job JOB [--stage STAGE] [--id PARCEL] [--history]',
+      'map-edit-assist review --job JOB --revision REV --stage STAGE [--id PARCEL] --hash SHA --decision approve|revise|defer --actor-type human|agent --reviewer NAME --reason TEXT --evidence FILE',
+      'map-edit-assist inspect --job JOB --stage STAGE --hash FILE_SHA [--field KEY] [--offset N] [--limit N]',
+      'map-edit-assist export --job JOB --out NEW_DIR [--stage STAGE]'
+    ].join('\n'));
     else{
       if(!Object.hasOwn(operations,command))throw Error('Unknown operation '+command);
-      const options=parse(args),channel={};
-      if(command==='review'&&options.actorType==='human'&&process.stdin.isTTY&&!options.signature){
+      let options=parse(args);const channel={};
+      if(command==='classification'&&options.packet){
+        const packet=JSON.parse(fs.readFileSync(options.packet,'utf8').replace(/^\uFEFF/,''));
+        options={...packet,...options,job:options.job};
+      }
+      if(options.researchWith&&(!['run','classification'].includes(command)||options.researchWith!=='codex'))throw Error('Expected --research-with codex for run or classification');
+      if(((command==='review'&&options.actorType==='human')||(command==='classification'&&options.action==='human'))&&process.stdin.isTTY&&!options.signature){
         const prompt=readline.createInterface({input:process.stdin,output:process.stderr});
         try{const challenge=options.hash?.slice(-8);const reply=await prompt.question('Human review '+options.stage+' / '+options.decision+' · type '+challenge+' to confirm: ');if(reply!==challenge)throw Error('Human confirmation cancelled');channel.attended=true;}finally{prompt.close();}
       }
-      console.log(JSON.stringify(await operations[command](options,channel),null,2));
+      let result=await operations[command](options,channel);
+      if(options.researchWith==='codex'&&(result.classificationReview??result).state==='awaiting_research'){
+        const board=await researchWithCodex(options.job);result=command==='run'?status({job:options.job}):board;
+      }
+      const board=result.classificationReview??result;
+      if(options.serve||options.open||(process.stdout.isTTY&&board.state==='awaiting_human'&&['run','classification'].includes(command)&&options.action!=='open')){
+        if(!['run','classification'].includes(command))throw Error('Use --serve with run or classification');
+        const ui=await showClassification(options.job,options.open||(!options.serve&&process.stdout.isTTY));result.reviewUrl=ui.url;
+      }
+      console.log(JSON.stringify(result,null,2));
     }
   }catch(e){console.error(JSON.stringify({error:e.message}));process.exitCode=1;}
 }

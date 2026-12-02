@@ -8,6 +8,8 @@ import {withJob,sha,stable} from './files.js';
 import {glb} from './glb.js';
 import {html,maps,png} from './output.js';
 import {evidence} from './evidence.js';
+import {prepareBoard,batch,boardSummary} from './classification-job.js';
+import {reviewPage} from './classification-page.js';
 const sign=x=>sha(stable(x)),time=()=>new Date().toISOString(),json=x=>Buffer.from(JSON.stringify(x));
 const sourceDir=new URL('./',import.meta.url);
 const buildHash=sign(fs.readdirSync(sourceDir).sort().map(name=>[name,sha(fs.readFileSync(new URL(name,sourceDir)))]));
@@ -16,7 +18,7 @@ function group(state,stage){
   const rows=Object.values(state.active).filter(r=>r.stage===stage);
   const attachments=state.extras[stage]??[];
   return {stage,count:rows.length,artifactHash:sign([rows.map(r=>r.artifactHash),attachments]),
-    state:!rows.length?'pending':rows.some(r=>r.decision==='revise')?'revision_requested':rows.some(r=>r.decision==='defer')?'deferred':
+    state:!rows.length?'pending':stage==='classify'&&state.board&&state.boardState!=='ready'?state.boardState:rows.some(r=>r.decision==='revise')?'revision_requested':rows.some(r=>r.decision==='defer')?'deferred':
       rows.some(r=>!accepted(r)&&r.requiredActor==='human')?'awaiting_review':rows.some(r=>!accepted(r))?'awaiting_agent_review':rows.some(r=>r.gaps?.length)?'partial':'approved',
     requiredActors:[...new Set(rows.filter(r=>!accepted(r)).map(r=>r.requiredActor))],
     approved:rows.filter(accepted).length,missing:rows.reduce((n,r)=>n+(r.gaps?.length??0),0),artifacts:[...attachments,...(rows.length===1?rows[0].artifacts:[])]};
@@ -24,7 +26,7 @@ function group(state,stage){
 function summary(s){
   const groups=Object.fromEntries([...new Set([...stages.slice(0,-1),...Object.values(s.active).map(r=>r.stage)])].map(n=>[n,group(s,n)]));
   return {jobId:s.jobId,mapId:s.mapId,revision:s.revision,inputsHash:s.inputsHash,profileVersion:s.profileVersion,toolVersion:VERSION,scope:s.scope,
-    buildHash:s.buildHash,groups,evidence:s.evidence,events:s.history.length};
+    buildHash:s.buildHash,groups,evidence:s.evidence,classificationReview:boardSummary(s),events:s.history.length};
 }
 function record(s,store,stage,id,input,mode,produce){
   const signature=sign([VERSION,buildHash,s.profileVersion,s.profileHash,stage,id,input]),slot=key(stage,id);
@@ -68,7 +70,7 @@ export async function run(opt){
   const inputHash=sign(original);
   let result={result:{},receipts:[]};
   if(end>=1&&input.parcels.some(p=>p.providers?.length)){
-    const gate=await run({...opt,until:'classify'});
+    const gate=await run({...opt,until:'classify',resumeUntil:opt.until??'analyze'});
     if(!['approved','partial'].includes(gate.groups.classify.state))return gate;
     if(opt.expectedRevision!==undefined)opt={...opt,expectedRevision:input.revision};
     const cached=withJob(opt.job,false,s=>s.providerCache);
@@ -89,33 +91,38 @@ export async function run(opt){
     const prior=s.active??{},priorExtras=s.extras??{},same=s.inputsHash===inputHash,previousBuild=s.buildHash;
     Object.assign(s,{revision:input.revision,inputsHash:inputHash,buildHash,profileVersion:input.profileVersion,profileHash:sign(input.profile??{}),active:{},extras:{},evidence:result.receipts});
     if(end>=1&&input.parcels.some(p=>p.providers?.length))s.providerCache={inputHash,online:!!opt.online,result};
+    s.resumeRequest={input:path.resolve(opt.input),job:path.resolve(opt.job),mode:opt.mode,until:opt.resumeUntil??opt.until,
+      parcels:opt.parcels,analyses:opt.analyses,online:opt.online,view:opt.view};
+    prepareBoard(s,input);
+    const board=batch(s),findings=new Map(board.rows.map(r=>[r.id,r]));s.boardState=board.state;
     const context=new Map(input.parcels.map(p=>[p.id,{}]));
     let scene,model;
     for(let index=0;index<=Math.min(end,3);index++){
       const stage=stages[index],refs=[];
       for(const p of input.parcels){const c=context.get(p.id);
         const producers=[
-          ()=>classify(p,input.profile),()=>research(p,c.classify,result.result[p.id]??[]),
+          ()=>classify(p,input.profile,findings.get(p.id)),()=>research(p,c.classify,result.result[p.id]??[]),
           ()=>inventory(p,c.classify,c.research),()=>mass(c.inventory,input.units)];
         const value=producers[index]();
-        const holds=stage==='research'?[...(value.conflicts.length?['conflicting confirmed facts']:[]),...value.requiresHuman]:[];
+        const holds=stage==='classify'&&findings.get(p.id).pending.length?['classification evidence pending']:stage==='research'?[...(value.conflicts.length?['conflicting confirmed facts']:[]),...value.requiresHuman]:[];
         const r=record(s,store,stage,p.id,[value,index>0?c.last.artifactHash:null,stage==='massing'?input.units:null],modeFor(input,stage,opt),()=>({
           value,gaps:value.gaps??[],holds,checks:[stage==='classify'?'unique parcel ID and three classification axes':stage==='research'?'source status, scope and conflict check':stage==='inventory'?'members, roles, facts and missing dimensions recorded':'finite geometry, declared axes and roles checked']}));
         c[stage]=value;c.last=r;refs.push(r);
       }
       const rows=[...context.values()].map(c=>c[stage]);
       s.extras[stage]=[store.put(stage+'.json',json(rows))];
+      if(stage==='classify')s.extras[stage].push(store.put('classification-review.html',reviewPage(board)));
       if(stage==='massing'){
-        scene={mapId:input.mapId,title:input.title,revision:input.revision,profileVersion:input.profileVersion,units:input.units,camera:input.camera,parcels:rows,roads:input.roads??[],sites:input.sites??[]};
+        scene={mapId:input.mapId,title:input.title,description:input.description,revision:input.revision,profileVersion:input.profileVersion,units:input.units,camera:input.camera,parcels:rows,roads:input.roads??[],sites:input.sites??[]};
         model=glb(scene);s.extras[stage].push(store.put('scene.json',json(scene)),store.put('city.glb',model));
       }
-      if(!refs.every(accepted)){store.save(s);return summary(s);}
+      if((stage==='classify'&&board.state!=='ready')||!refs.every(accepted)){store.save(s);return summary(s);}
     }
     if(end>=4){
       const refs=s.extras.massing,taskRef=s.extras.inventory[0];
       const previewView=selectView(input,{},ids);
       const preview=record(s,store,'preview',null,[refs.map(v=>v.sha256),taskRef.sha256,previewView],modeFor(input,'preview',opt),()=>({
-        files:[['view.json',json(previewView)],['preview.html',Buffer.from(html(scene,model,previewView,[...context.values()].map(c=>c.inventory)))],['camera.png',png(drawing(scene,previewView))]],
+        files:[['view.json',json(previewView)],['preview.html',Buffer.from(html(scene,model,previewView,[...context.values()].map(c=>c.inventory),board))],['camera.png',png(drawing(scene,previewView))]],
         checks:['offline HTML, glTF model and same-scene camera image generated'],gaps:scene.parcels.filter(p=>!p.rect).map(p=>p.id+': rect')}));
       if(!accepted(preview)){store.save(s);return summary(s);}
     }
@@ -151,10 +158,12 @@ export async function run(opt){
   });
 }
 export function status(opt){return withJob(opt.job,false,s=>{need(s,'Job not found');const result=summary(s);
-  if(opt.stage)result.items=Object.values(s.active).filter(r=>r.stage===opt.stage&&(!opt.id||r.id===opt.id));if(opt.history)result.history=s.history;return result;});}
+  if(opt.stage)result.items=Object.values(s.active).filter(r=>r.stage===opt.stage&&(!opt.id||r.id===opt.id));
+  if(opt.history){result.history=s.history;result.classificationHistory=s.classificationHistory??[];}return result;});}
 export function review(opt,channel={}){return withJob(opt.job,true,(s,store)=>{
   need(s&&opt.revision===s.revision,'Review revision mismatch; current '+s?.revision);
   need(['approve','revise','defer'].includes(opt.decision)&&opt.reviewer?.trim()&&opt.reason?.trim(),'Supply decision, reviewer and reason');
+  if(opt.stage==='classify'&&opt.decision==='approve'&&s.board)need(batch(s).state==='ready','Finish the classification batch before stage approval');
   need(opt.reviewer!=='geometry-and-schema-checks','Reserved automated reviewer identity');
   const g=group(s,opt.stage),items=Object.values(s.active).filter(r=>r.stage===opt.stage&&(opt.id==null||r.id===opt.id));
   need(items.length&&opt.hash===(opt.id==null?g.artifactHash:items[0].artifactHash),'Stale or missing artifact hash');
@@ -197,7 +206,7 @@ export function exportJob(opt){return withJob(opt.job,false,(s,store)=>{
     for(const ref of refs){const name=stage+'/'+ref.name;files.set(name,ref);entries.push({file:name,sha256:ref.sha256,bytes:ref.bytes,stage,reviewState:g.state,artifactHash:g.artifactHash});}
   }
   need(entries.length,'No current artifacts in requested scope');
-  const manifest={mapId:s.mapId,jobId:s.jobId,revision:s.revision,inputsHash:s.inputsHash,toolVersion:VERSION,buildHash:s.buildHash,profileVersion:s.profileVersion,files:entries,
+  const manifest={mapId:s.mapId,jobId:s.jobId,revision:s.revision,inputsHash:s.inputsHash,toolVersion:VERSION,buildHash:s.buildHash,profileVersion:s.profileVersion,classificationHistory:s.classificationHistory??[],files:entries,
     reviews:Object.values(s.active).filter(r=>!opt.stage||r.stage===opt.stage).map(({stage,id,artifactHash,computedRevision,decision,actorType,reviewer,requiredActor,holds,gaps})=>({stage,id,artifactHash,computedRevision,decision,actorType,reviewer,requiredActor,holds,gaps})),history:s.history.filter(r=>!opt.stage||r.stage===opt.stage)};
   const manifestBytes=json(manifest);
   if(fs.existsSync(target)){need(fs.existsSync(path.join(target,'manifest.json'))&&sha(fs.readFileSync(path.join(target,'manifest.json')))===sha(manifestBytes)&&entries.every(e=>fs.existsSync(path.join(target,e.file))&&sha(fs.readFileSync(path.join(target,e.file)))===e.sha256),'Export directory exists with different contents');return {out:target,files:entries.length,reused:true};}

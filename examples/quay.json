@@ -1,401 +1,552 @@
 {
-  "mapId": "qingting-quay",
-  "title": "青汀街区",
-  "revision": "design-01",
-  "profileVersion": "quay/1",
+  "mapId": "suzhou-study-map",
+  "title": "苏州书店、园林与博物馆 · 教学示意图",
+  "revision": "suzhou-studies-2026-12-02.1",
+  "profileVersion": "suzhou-classification/1",
+  "profile": {
+    "vocabulary": {
+      "category": ["地标建筑", "商店建筑", "居民区", "文化建筑", "公共景观"],
+      "space": ["单体", "联体", "建筑组团", "院落组群", "街区", "室外场地"],
+      "design": ["古建", "折衷主义设计／改造", "现代性建筑", "参数化设计", "自然景观"]
+    }
+  },
+  "description": "四处真实场所共用一张原创教学底图。地块位置、道路、入口、边界、构件尺寸和模型高度均为读图练习设定，不能用于地理定位或建筑测绘。",
   "units": {
     "horizontal": "m",
-    "vertical": "m"
+    "vertical": "m",
+    "description": "米为示意模型单位。"
   },
   "camera": {
     "azimuth": 35,
     "elevation": 32
   },
-  "profile": {
-    "byUse": {
-      "邻里商业": {
-        "category": "商店建筑",
-        "space": "单体",
-        "design": "现代性建筑"
-      },
-      "社区文化": {
-        "category": "装饰建筑",
-        "space": "单体",
-        "design": "现代性建筑"
-      }
-    }
-  },
   "parcels": [
     {
       "id": "N1",
-      "no": "Q01",
-      "name": "渡口书局",
-      "rect": [
-        0,
-        6,
-        10,
-        12
-      ],
-      "use": "邻里商业",
-      "zone": "商业",
+      "no": "N1",
+      "name": "上海三联书店（苏州平江路店）",
+      "rect": [0, 7, 13, 15],
+      "use": "图书零售",
+      "zone": "文化商业",
       "color": "#d4dfcf",
       "planningAction": "building",
+      "classification": {
+        "category": "商店建筑",
+        "space": "院落组群",
+        "design": "折衷主义设计／改造",
+        "aux": [
+          "现代性建筑"
+        ]
+      },
+      "classificationStudy": {
+        "subject": "上海三联书店（苏州平江路店）",
+        "sources": [
+          {
+            "id": "book-opening",
+            "title": "苏州市人民政府 · 上海三联书店江苏首店——苏州平江路店开业",
+            "url": "https://www.suzhou.gov.cn/szsrmzf/szyw/202412/4f863d4843b147c5bfd5582c5b5fee9e.shtml",
+            "note": "门店于2024年开业，由平江历史街区的办公楼改成。店内售书并举办文化活动。"
+          },
+          {
+            "id": "book-designer",
+            "title": "澎湃新闻 · 平江路店主创刘新刚现场采访",
+            "url": "https://www.thepaper.cn/newsDetail_forward_29708721",
+            "note": "原有前后楼隔院相望。设计师说明，新设长廊把两栋楼连通，改造保留了部分承重砖墙和坡屋面，并增加二层活动露台。"
+          }
+        ],
+        "axes": {
+          "category": {
+            "value": "商店建筑",
+            "reason": "门店销售图书与文创商品，阅读和活动空间服务于书店经营。",
+            "sourceIds": [
+              "book-opening"
+            ]
+          },
+          "space": {
+            "value": "院落组群",
+            "reason": "前后两栋楼之间有内院，读者可沿庭院侧的连廊往来。",
+            "sourceIds": [
+              "book-designer"
+            ]
+          },
+          "design": {
+            "value": "折衷主义设计／改造",
+            "reason": "改造承接原办公楼的结构，把院子两侧的房间串成可连续游览的书店。",
+            "sourceIds": [
+              "book-opening",
+              "book-designer"
+            ],
+            "detail": "既有办公楼改作书店",
+            "secondary": [
+              {
+                "value": "现代性建筑",
+                "part": "二层露台",
+                "reason": "主创用新增的开放式露台承接展览、讲座，补足旧楼的公共活动空间。",
+                "sourceIds": [
+                  "book-designer"
+                ],
+                "detail": "当代公共活动空间的增建"
+              }
+            ]
+          }
+        },
+        "researcher": "Codex · 公开示例来源核查"
+      },
+      "arrangement": "前后楼各取一块体量，中间留出庭院，靠一侧绘制长廊。",
+      "entrance": [6, 22],
+      "entranceStatus": "design",
+      "entranceSource": "教学街道的入口位置由本图设定。",
       "members": [
         {
-          "id": "shop",
-          "name": "书局",
-          "rect": [
-            1,
-            9,
-            8,
-            8
-          ],
+          "id": "front",
+          "name": "前楼",
+          "rect": [1, 16, 11, 4],
+          "height": 5,
+          "role": "building"
+        },
+        {
+          "id": "rear",
+          "name": "后楼",
+          "rect": [1, 8, 10, 4],
           "height": 6,
           "role": "building"
+        },
+        {
+          "id": "corridor",
+          "name": "庭院长廊",
+          "rect": [1, 12, 1, 4],
+          "height": 2.6,
+          "role": "building",
+          "group": "front"
+        }
+      ],
+      "needs": [
+        "前身用途"
+      ],
+      "facts": [
+        {
+          "field": "前身用途",
+          "value": "开设书店前用作办公室。",
+          "status": "confirmed",
+          "source": "苏州市人民政府 · 上海三联书店江苏首店——苏州平江路店开业",
+          "url": "https://www.suzhou.gov.cn/szsrmzf/szyw/202412/4f863d4843b147c5bfd5582c5b5fee9e.shtml",
+          "observedAt": "2026-12-02"
         }
       ]
     },
     {
       "id": "N2",
-      "no": "Q02",
-      "name": "潮汐剧场",
-      "rect": [
-        10,
-        4,
-        14,
-        14
-      ],
-      "use": "社区文化",
-      "zone": "文化",
-      "color": "#e6d4bc",
-      "planningAction": "building",
+      "no": "N2",
+      "name": "拙政园",
+      "rect": [13, 4, 16, 18],
+      "use": "古典园林游览",
+      "zone": "园林游憩",
+      "color": "#c4d7b6",
+      "planningAction": "landscape",
+      "classification": {
+        "category": "公共景观",
+        "space": "室外场地",
+        "design": "自然景观",
+        "aux": []
+      },
+      "classificationStudy": {
+        "subject": "拙政园",
+        "sources": [
+          {
+            "id": "garden-register",
+            "title": "苏州市园林和绿化管理局 · 拙政园",
+            "url": "https://ylj.suzhou.gov.cn/szsylj/sjyc/201905/c1df393edc8745abb20e8a9bd5525782.shtml",
+            "note": "拙政园始建于明代，后对公众开放。中部以池水联系各处临水建筑，园方名录列有远香堂和荷风四面亭。"
+          },
+          {
+            "id": "garden-public",
+            "title": "苏州市人民政府 · 苏州园林目录（一）",
+            "url": "https://www.suzhou.gov.cn/szsrmzf/zfwj/201508/M6FUI6TUJ8GHG2JA0TGTLRYA1VTYYLVT.shtml",
+            "note": "园林目录登记了拙政园的明代始建年代和开放状态。"
+          }
+        ],
+        "axes": {
+          "category": {
+            "value": "公共景观",
+            "reason": "园林目录登记为开放园林，园方将其作为江南私家园林实例向公众介绍。",
+            "sourceIds": [
+              "garden-register",
+              "garden-public"
+            ]
+          },
+          "space": {
+            "value": "室外场地",
+            "reason": "游园空间沿水展开，厅堂与亭子作为池边的观景点。",
+            "sourceIds": [
+              "garden-register"
+            ]
+          },
+          "design": {
+            "value": "自然景观",
+            "reason": "园方记载其明代始建，中部由池水、树木及不同尺度的临水建筑构图。",
+            "sourceIds": [
+              "garden-register"
+            ],
+            "detail": "江南古典园林 · 理水与临水建筑"
+          }
+        },
+        "researcher": "Codex · 公开示例来源核查"
+      },
+      "arrangement": "从园中部选取水池、堂和亭，示意临水观景的关系。",
+      "entrance": [20, 22],
+      "entranceStatus": "design",
+      "entranceSource": "教学街道的入口位置由本图设定。",
       "members": [
         {
-          "id": "hall",
-          "name": "剧场大厅",
-          "rect": [
-            12,
-            5,
-            9,
-            10
-          ],
-          "height": 9,
+          "id": "garden-hall",
+          "name": "远香堂",
+          "rect": [16, 16, 8, 3],
+          "height": 4.5,
           "role": "building"
         },
         {
-          "id": "tower",
-          "name": "排练塔",
-          "rect": [
-            20,
-            6,
-            3,
-            5
-          ],
-          "height": 14,
-          "role": "building",
-          "group": "hall"
+          "id": "garden-pavilion",
+          "name": "荷风四面亭",
+          "rect": [23, 8, 3, 3],
+          "height": 3.2,
+          "role": "building"
+        },
+        {
+          "id": "pond",
+          "name": "中部池水",
+          "role": "water",
+          "material": "water",
+          "color": "#93c8ca",
+          "rings": [
+            [
+              [15, 8, -0.25],
+              [19, 6, -0.25],
+              [23, 7, -0.25],
+              [22, 11, -0.25],
+              [26, 12, -0.25],
+              [23, 15, -0.25],
+              [16, 15, -0.25]
+            ]
+          ]
+        }
+      ],
+      "needs": [],
+      "facts": [
+        {
+          "field": "空间骨架",
+          "value": "中部园景围绕水池展开，园内设堂与亭。",
+          "status": "confirmed",
+          "source": "苏州市园林和绿化管理局 · 拙政园",
+          "url": "https://ylj.suzhou.gov.cn/szsylj/sjyc/201905/c1df393edc8745abb20e8a9bd5525782.shtml",
+          "observedAt": "2026-12-02"
         }
       ]
     },
     {
       "id": "N3",
-      "no": "Q03",
-      "name": "水尺院",
-      "rect": [
-        24,
-        2,
-        14,
-        16
-      ],
-      "use": "历史展览",
-      "zone": "文化",
-      "color": "#dedbc4",
-      "classification": {
-        "category": "地标建筑",
-        "space": "院落组群",
-        "design": "折衷主义设计",
-        "aux": [
-          "古建"
-        ]
-      },
+      "no": "N3",
+      "name": "苏州博物馆本馆",
+      "rect": [29, 3, 18, 19],
+      "use": "博物馆展览",
+      "zone": "公共文化",
+      "color": "#d7dbcf",
       "planningAction": "building",
+      "classification": {
+        "category": "文化建筑",
+        "space": "院落组群",
+        "design": "现代性建筑",
+        "aux": []
+      },
+      "classificationStudy": {
+        "subject": "苏州博物馆本馆",
+        "sources": [
+          {
+            "id": "museum-guide",
+            "title": "苏州博物馆 · 苏博建筑",
+            "url": "https://dx.szmuseum.com/views/NewsDetails.aspx?guid=b217b8f4-9ae5-492d-b21e-334d72367947",
+            "note": "馆方介绍了2006年开放的贝聿铭设计部分。中央大厅衔接前后庭院，两翼布置展区，大厅由钢构和玻璃引入天光。"
+          },
+          {
+            "id": "museum-architect",
+            "title": "PEI Architects · Suzhou Museum",
+            "url": "https://pei-architects.com/projects/suzhou-museum/",
+            "note": "项目页将苏州传统民居的深色屋面、白色墙面和园林空间列作设计借鉴，并说明展厅服务于中国文化藏品的陈列。"
+          }
+        ],
+        "axes": {
+          "category": {
+            "value": "文化建筑",
+            "reason": "苏州博物馆以收藏、研究和展示地方历史文化为主要职能。",
+            "sourceIds": [
+              "museum-guide",
+              "museum-architect"
+            ]
+          },
+          "space": {
+            "value": "院落组群",
+            "reason": "大厅在前庭与主庭院之间连接东西展区，院子参与组织参观路线。",
+            "sourceIds": [
+              "museum-guide"
+            ]
+          },
+          "design": {
+            "value": "现代性建筑",
+            "reason": "钢架支承的几何形天窗把自然光带入中央大厅，展陈空间采用现代博物馆的构造和采光方式。",
+            "sourceIds": [
+              "museum-guide"
+            ],
+            "detail": "几何坡顶与天光组织的当代博物馆",
+            "influences": [
+              {
+                "value": "苏州古典园林",
+                "part": "主庭院",
+                "reason": "池、石、桥和亭组织了展厅外的观景空间。",
+                "sourceIds": [
+                  "museum-guide",
+                  "museum-architect"
+                ]
+              },
+              {
+                "value": "江南传统民居",
+                "part": "墙面与屋面",
+                "reason": "以白墙搭配深灰花岗岩屋面，呼应当地民居的白墙与灰瓦。",
+                "sourceIds": [
+                  "museum-guide",
+                  "museum-architect"
+                ]
+              }
+            ]
+          }
+        },
+        "researcher": "Codex · 公开示例来源核查"
+      },
+      "arrangement": "仅抽取2006年馆舍的中央大厅、西部主展区和东部辅展区。两翼各以一个体量表示，中段留出院子。",
+      "entrance": [38, 22],
+      "entranceStatus": "design",
+      "entranceSource": "教学街道的入口位置由本图设定。",
       "members": [
         {
-          "id": "gate",
-          "name": "前门",
-          "rect": [
-            29,
-            15,
-            5,
-            2
-          ],
-          "height": 3,
+          "id": "central-hall",
+          "name": "中央大厅",
+          "role": "building",
+          "rings": [
+            [
+              [40.8, 16.12, 0],
+              [39.12, 17.8, 0],
+              [36.88, 17.8, 0],
+              [35.2, 16.12, 0],
+              [35.2, 13.88, 0],
+              [36.88, 12.2, 0],
+              [39.12, 12.2, 0],
+              [40.8, 13.88, 0]
+            ],
+            [
+              [40.8, 16.12, 5.9],
+              [39.12, 17.8, 5.9],
+              [36.88, 17.8, 5.9],
+              [35.2, 16.12, 5.9],
+              [35.2, 13.88, 5.9],
+              [36.88, 12.2, 5.9],
+              [39.12, 12.2, 5.9],
+              [40.8, 13.88, 5.9]
+            ],
+            [
+              [39.25, 15.5, 7.2],
+              [38.5, 16.25, 7.2],
+              [37.5, 16.25, 7.2],
+              [36.75, 15.5, 7.2],
+              [36.75, 14.5, 7.2],
+              [37.5, 13.75, 7.2],
+              [38.5, 13.75, 7.2],
+              [39.25, 14.5, 7.2]
+            ]
+          ]
+        },
+        {
+          "id": "west-galleries",
+          "name": "西部主展区",
+          "rect": [30, 7, 4.7, 12],
+          "height": 5.4,
           "role": "building"
         },
         {
-          "id": "archive",
-          "name": "档案厅",
-          "rect": [
-            27,
-            5,
-            8,
-            4
-          ],
-          "height": 7,
-          "role": "building"
-        },
-        {
-          "id": "studio",
-          "name": "工坊",
-          "rect": [
-            25,
-            10,
-            4,
-            3
-          ],
-          "height": 4,
+          "id": "east-galleries",
+          "name": "东部辅展区",
+          "rect": [42, 9, 4, 9],
+          "height": 4.6,
           "role": "building"
         }
       ],
-      "entrance": [
-        31,
-        18
-      ],
       "needs": [
-        "courtyard brief"
+        "庭院布局"
       ],
       "facts": [
         {
-          "field": "courtyard brief",
-          "status": "design",
-          "value": "三栋共享一个院落，保留堂前通道",
-          "part": "courtyard",
-          "source": "Original fictional site brief",
-          "observedAt": "2026-11-01"
+          "field": "庭院布局",
+          "value": "馆方记载中央大厅居中，两翼分别布置主展区和辅展区。",
+          "status": "confirmed",
+          "source": "苏州博物馆 · 苏博建筑",
+          "url": "https://dx.szmuseum.com/views/NewsDetails.aspx?guid=b217b8f4-9ae5-492d-b21e-334d72367947",
+          "observedAt": "2026-12-02"
         }
       ]
     },
     {
       "id": "N4",
-      "no": "Q04",
-      "name": "潮位站",
-      "rect": [
-        38,
-        4,
-        10,
-        14
-      ],
-      "use": "社区文化",
-      "zone": "文化",
-      "color": "#d5dfd7",
+      "no": "N4",
+      "name": "苏州博物馆西馆",
+      "rect": [47, 4, 20, 18],
+      "use": "博物馆展览",
+      "zone": "公共文化",
+      "color": "#ccdbd8",
       "planningAction": "building",
-      "members": [
-        {
-          "id": "gauge",
-          "name": "观测塔",
-          "rect": [
-            40,
-            7,
-            5,
-            5
-          ],
-          "height": 15,
-          "role": "building",
-          "primitive": "cylinder"
-        }
-      ]
-    },
-    {
-      "id": "S1",
-      "no": "Q05",
-      "name": "青汀集",
-      "rect": [
-        0,
-        22,
-        12,
-        13
-      ],
-      "use": "邻里商业",
-      "zone": "商业",
-      "color": "#d4dfcf",
       "classification": {
-        "category": "商店建筑",
+        "category": "文化建筑",
         "space": "建筑组团",
         "design": "现代性建筑",
         "aux": []
       },
-      "planningAction": "building",
-      "members": [
-        {
-          "id": "market",
-          "name": "北棚",
-          "rect": [
-            1,
-            23,
-            9,
-            4
-          ],
-          "height": 5,
-          "role": "building"
-        },
-        {
-          "id": "south",
-          "name": "南棚",
-          "rect": [
-            2,
-            30,
-            8,
-            3
-          ],
-          "height": 4,
-          "role": "building"
-        }
-      ]
-    },
-    {
-      "id": "S2",
-      "no": "Q06",
-      "name": "织坊公寓",
-      "rect": [
-        12,
-        22,
-        12,
-        16
-      ],
-      "use": "居住",
-      "zone": "居住",
-      "color": "#c7d6c2",
-      "classification": {
-        "category": "居民区",
-        "space": "建筑组团",
-        "design": "现代性建筑",
-        "aux": []
-      },
-      "planningAction": "building",
-      "members": [
-        {
-          "id": "west",
-          "name": "西栋",
-          "rect": [
-            13,
-            24,
-            4,
-            9
-          ],
-          "height": 10,
-          "role": "building"
-        },
-        {
-          "id": "east",
-          "name": "东栋",
-          "rect": [
-            19,
-            26,
-            4,
-            9
-          ],
-          "height": 7,
-          "role": "building"
-        }
-      ]
-    },
-    {
-      "id": "S3",
-      "no": "Q07",
-      "name": "湾角水庭",
-      "rect": [
-        28,
-        22,
-        12,
-        16
-      ],
-      "use": "滨水休憩",
-      "zone": "水岸",
-      "color": "#b7d5ce",
-      "classification": {
-        "category": "公共景观",
-        "space": "室外场地",
-        "design": "自然景观",
-        "aux": []
-      },
-      "planningAction": "landscape",
-      "members": [
-        {
-          "id": "basin",
-          "name": "下凹水池",
-          "role": "water",
-          "material": "water",
-          "color": "#85bdc9",
-          "rings": [
-            [
-              [
-                29,
-                24,
-                -1
-              ],
-              [
-                38,
-                24,
-                -1
-              ],
-              [
-                38,
-                34,
-                -1
-              ],
-              [
-                29,
-                34,
-                -1
-              ]
+      "classificationStudy": {
+        "subject": "苏州博物馆西馆",
+        "sources": [
+          {
+            "id": "west-architect",
+            "title": "gmp · Suzhou Museum West",
+            "url": "https://www.gmp.de/en/projects/11611/suzhou-museum-west",
+            "note": "设计方用十个方体组织西馆，方体围绕由屋顶引光的中庭展开。"
+          },
+          {
+            "id": "west-museum",
+            "title": "苏州博物馆 · 基本陈列（西馆）",
+            "url": "https://dx.szmuseum.com/views/NewsDetails.aspx?guid=7543ca69-e4db-47b6-a418-f3a1b4776b08",
+            "note": "馆方列出基本陈列与教育空间，包含国际合作展厅和面向青少年的探索体验馆。"
+          }
+        ],
+        "axes": {
+          "category": {
+            "value": "文化建筑",
+            "reason": "基本陈列、国际合作展厅与青少年教育共同构成博物馆的公共文化用途。",
+            "sourceIds": [
+              "west-museum"
             ]
-          ]
+          },
+          "space": {
+            "value": "建筑组团",
+            "reason": "十个可辨认的方体围绕中庭组织为一处博物馆。",
+            "sourceIds": [
+              "west-architect"
+            ]
+          },
+          "design": {
+            "value": "现代性建筑",
+            "reason": "以重复的立方体建立体量秩序，通过带状顶光照亮中庭。",
+            "sourceIds": [
+              "west-architect"
+            ],
+            "detail": "立方体的模数化组合"
+          }
+        },
+        "researcher": "Codex · 公开示例来源核查"
+      },
+      "arrangement": "十个方体按教学方阵编号，中间留空表示中庭。编号仅供选择构件。",
+      "entrance": [57, 22],
+      "entranceStatus": "design",
+      "entranceSource": "教学街道的入口位置由本图设定。",
+      "members": [
+        {
+          "id": "volume-1",
+          "name": "博物馆方体 1",
+          "rect": [48, 6, 3.8, 3.8],
+          "height": 3.8,
+          "role": "building"
+        },
+        {
+          "id": "volume-2",
+          "name": "博物馆方体 2",
+          "rect": [52.5, 6, 3.8, 3.8],
+          "height": 3.8,
+          "role": "building"
+        },
+        {
+          "id": "volume-3",
+          "name": "博物馆方体 3",
+          "rect": [57, 6, 3.8, 3.8],
+          "height": 3.8,
+          "role": "building"
+        },
+        {
+          "id": "volume-4",
+          "name": "博物馆方体 4",
+          "rect": [61.5, 6, 3.8, 3.8],
+          "height": 3.8,
+          "role": "building"
+        },
+        {
+          "id": "volume-5",
+          "name": "博物馆方体 5",
+          "rect": [48, 10.5, 3.8, 3.8],
+          "height": 3.8,
+          "role": "building"
+        },
+        {
+          "id": "volume-6",
+          "name": "博物馆方体 6",
+          "rect": [61.5, 10.5, 3.8, 3.8],
+          "height": 3.8,
+          "role": "building"
+        },
+        {
+          "id": "volume-7",
+          "name": "博物馆方体 7",
+          "rect": [48, 15, 3.8, 3.8],
+          "height": 3.8,
+          "role": "building"
+        },
+        {
+          "id": "volume-8",
+          "name": "博物馆方体 8",
+          "rect": [52.5, 15, 3.8, 3.8],
+          "height": 3.8,
+          "role": "building"
+        },
+        {
+          "id": "volume-9",
+          "name": "博物馆方体 9",
+          "rect": [57, 15, 3.8, 3.8],
+          "height": 3.8,
+          "role": "building"
+        },
+        {
+          "id": "volume-10",
+          "name": "博物馆方体 10",
+          "rect": [61.5, 15, 3.8, 3.8],
+          "height": 3.8,
+          "role": "building"
+        }
+      ],
+      "needs": [],
+      "facts": [
+        {
+          "field": "设计方登记的方体数量",
+          "value": 10,
+          "status": "confirmed",
+          "source": "gmp · Suzhou Museum West",
+          "url": "https://www.gmp.de/en/projects/11611/suzhou-museum-west",
+          "observedAt": "2026-12-02"
         }
       ]
-    },
-    {
-      "id": "S4",
-      "no": "Q08",
-      "name": "预留地",
-      "rect": [
-        40,
-        22,
-        8,
-        16
-      ],
-      "use": "待定",
-      "zone": null,
-      "color": "#d7dbc8",
-      "classification": {
-        "category": "公共景观",
-        "space": "室外场地",
-        "design": "自然景观",
-        "aux": []
-      },
-      "planningAction": "reserve",
-      "members": []
     }
   ],
   "roads": [
     {
-      "id": "quay-east",
-      "rect": [
-        0,
-        18,
-        48,
-        4
-      ],
-      "color": "#a6b8b0"
+      "id": "study-street-west",
+      "rect": [0, 22, 29, 4],
+      "color": "#abbcb9"
     },
     {
-      "id": "quay-south",
-      "rect": [
-        24,
-        22,
-        4,
-        18
-      ],
-      "color": "#a6b8b0"
+      "id": "study-street-east",
+      "rect": [29, 22, 38, 4],
+      "color": "#abbcb9"
     }
   ]
 }
