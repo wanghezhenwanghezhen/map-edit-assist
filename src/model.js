@@ -1,5 +1,5 @@
 import {footprint} from './geometry.js';
-export const VERSION='1.0.0';
+export const VERSION='1.0.1';
 export const stages=['classify','research','inventory','massing','preview','analyze'];
 export const modes=['manual','ai_managed','rules'];
 export function need(ok,message){if(!ok)throw Error(message);}

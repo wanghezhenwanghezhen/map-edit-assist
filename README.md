@@ -15,7 +15,7 @@ node bin/cli.js export --job quay-job --out quay-export
 
 打开 `quay-export/preview/preview.html`。在右栏输入「水尺院」，可在平面与旋转白模之间切换，查看三栋构件及其高程。选择空间联通，可查看登记入口和沿路路径。清空筛选恢复全图。四张 PNG 及对应的 `result.json` 位于 `quay-export/analyze/` 的四个子目录。导出清单 `manifest.json` 提供 SHA-256、计算版本、审核状态和历史记录。
 
-如需从任意工作目录启动，在已经检出的工具目录执行 `npm install -g .`，或用 `npm install -g ./map-edit-assist-1.0.0.tgz` 安装发行文件。之后运行：
+如需从任意工作目录启动，在已经检出的工具目录执行 `npm install -g .`，或用 `npm install -g ./map-edit-assist-1.0.1.tgz` 安装发行文件。之后运行：
 
 ```sh
 map-edit-assist example --out quay.json
@@ -124,4 +124,4 @@ MCP 暴露 run、status、inspect、review、export。参数与 CLI 对应，使
 
 ## 许可
 
-原创实现和虚构示例的权利声明见 [LICENSE](LICENSE)。第三方许可见 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)。
+本项目的原创代码、文档和随包示例统一采用 [Apache License 2.0](LICENSE)。第三方组件的许可见 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)。
