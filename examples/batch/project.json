@@ -1,0 +1,38 @@
+{
+  "mapId": "suzhou-museum-batch",
+  "title": "苏州博物馆两馆 · 批量组图",
+  "revision": "museum-batch-01",
+  "profileVersion": "suzhou-classification/1",
+  "units": {
+    "horizontal": "m",
+    "vertical": "m",
+    "description": "米为示意模型单位。"
+  },
+  "profile": {
+    "vocabulary": {
+      "category": [
+        "地标建筑",
+        "商店建筑",
+        "居民区",
+        "文化建筑",
+        "公共景观"
+      ],
+      "space": [
+        "单体",
+        "联体",
+        "建筑组团",
+        "院落组群",
+        "街区",
+        "室外场地"
+      ],
+      "design": [
+        "古建",
+        "折衷主义设计／改造",
+        "现代性建筑",
+        "参数化设计",
+        "自然景观"
+      ]
+    }
+  },
+  "description": "本馆与西馆按现实资料分类。图面位置、间距、构件和道路为独立教学示意。"
+}

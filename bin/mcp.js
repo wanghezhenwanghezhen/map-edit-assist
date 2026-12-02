@@ -4,12 +4,13 @@ import {operations} from './cli.js';
 import {VERSION} from '../src/model.js';
 const str={type:'string'},arr={type:'array',items:str},common={job:str};
 const definitions={
+  assemble:[{project:str,inventory:{oneOf:[str,arr]},plan:str,scene:str,out:str,draft:str,layout:{enum:['preserve','grid']}},['project','inventory','out'],'Join batch building rows, plan and optional scene by stable parcel ID into one versioned map input. Return missing placements and source bindings.'],
   run:[{...common,input:str,mode:{enum:['manual','ai_managed','rules']},until:str,parcels:arr,analyses:arr,expectedRevision:str,view:{type:'object'},online:{type:'boolean'},refreshEvidence:{type:'boolean'}},['job','input'],'Build or resume a versioned map job.'], 
   classification:[{...common,action:{enum:['list','submit','open']},revision:str,hash:str,reviewer:str,records:{type:'array',items:{type:'object',properties:{id:str,searches:{type:'array',items:{type:'object',properties:{query:str,outcome:str},required:['query','outcome']}},study:{type:'object',properties:{subject:str,sources:{type:'array',items:{type:'object'}},axes:{type:'object'},uncertainty:{type:'object'}},required:['subject','sources','axes']}},required:['id','searches','study']}}},['job'],'List parcel research requests, perform actual web search on each real-world subject, and submit the current batch hash with reason and sourceIds per category, space and design. After all searches, use open for the one local human review window. See skills/map-edit-assist/SKILL.md.'],
   status:[{...common,stage:str,id:str,history:{type:'boolean'}},['job'],'Read current artifacts, hashes and decisions.'],
   inspect:[{...common,stage:str,revision:str,id:str,hash:str,field:str,offset:{type:'integer'},limit:{type:'integer'}},['job','stage','hash'],'Read actual JSON rows, glTF metadata or the current PNG for an agent decision.'],
   review:[{...common,revision:str,stage:str,id:str,hash:str,decision:{enum:['approve','revise','defer']},actorType:{enum:['agent']},reviewer:str,reason:str,evidence:{type:'array',items:{type:'object',properties:{artifactSha256:str,finding:str},required:['artifactSha256','finding']}}},['job','revision','stage','hash','decision','actorType','reviewer','reason','evidence'],'Submit an agent decision with artifact-linked observations.'],
-  export:[{...common,out:str,stage:str},['job','out'],'Materialize a checked snapshot into a new directory.']
+  export:[{...common,out:str,stage:str,target:{enum:['files','web']},catalogBase:str},['job','out'],'Materialize a snapshot, optionally a static web bundle and host-compatible report/catalog.']
 };
 const list=Object.entries(definitions).map(([name,[properties,required,description]])=>({name,description,inputSchema:{type:'object',properties,required,additionalProperties:false}}));
 async function answer(req){

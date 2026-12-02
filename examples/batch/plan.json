@@ -1,0 +1,46 @@
+{
+  "parcels": [
+    {
+      "id": "N3",
+      "name": "苏州博物馆本馆",
+      "rect": [
+        29,
+        3,
+        18,
+        19
+      ]
+    },
+    {
+      "id": "N4",
+      "name": "苏州博物馆西馆",
+      "rect": [
+        47,
+        4,
+        20,
+        18
+      ]
+    }
+  ],
+  "roads": [
+    {
+      "id": "study-street-west",
+      "rect": [
+        0,
+        22,
+        29,
+        4
+      ],
+      "color": "#abbcb9"
+    },
+    {
+      "id": "study-street-east",
+      "rect": [
+        29,
+        22,
+        38,
+        4
+      ],
+      "color": "#abbcb9"
+    }
+  ]
+}

@@ -53,6 +53,7 @@ function refresh(){
   const p=visible.find(p=>p.id===view.selected),rows=report?.rows.filter(r=>r.from===p?.id||r.to===p?.id||r.frontParcel===p?.id||r.backParcel===p?.id||r.parcels?.includes(p?.id)||(kind==='roofElevation'&&[r.from,r.to].some(i=>report.peaks[i]?.parcelId===p?.id)))??[];
   el('detail').innerHTML=p?'<h2>'+esc(p.name)+'</h2><div>'+classificationDetail(p)+'</div><p>'+esc(p.use??'')+'</p><details open><summary>制作单 · '+p.members.length+' 构件</summary><pre>'+esc(JSON.stringify({...p,members:p.members.map(({rings,...m})=>m)},null,2))+'</pre></details>'+(report?'<details open><summary>本图关系</summary><pre>'+esc(JSON.stringify({gate:report.gates?.find(g=>g.parcelId===p.id),isolated:report.isolated?.includes(p.id),nearby:report.nearby,roof:report.peaks?.filter(r=>r.parcelId===p.id),rows,roads:report.roads?.filter(r=>r.frontParcel===p.id)},null,2))+'</pre></details>':''):'没有匹配地块';
   if(el('cut').closest('details').open)section();
+  document.dispatchEvent(new CustomEvent('map-view-updated',{detail:view.selected}));
 }
 el('title').textContent=scene.title??scene.mapId;el('units').textContent='XY '+scene.units.horizontal+' / Z '+scene.units.vertical;
 el('model').href=dataUri('model/gltf-binary',payload.model);if(view.visible){const active=new Set(view.visible);hidden=new Set(scene.parcels.filter(p=>!active.has(p.id)).map(p=>p.id));}

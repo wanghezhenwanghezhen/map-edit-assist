@@ -14,6 +14,12 @@ Use the installed map-edit-assist CLI or its stdio tools. Read the package READM
 5. For a correction, edit the input and advance its revision. Pass expectedRevision when updating the same job. Reuse the same scope; a separately scoped run needs its own job. Select analysis kinds and use a saved view for reproducible comparisons.
 6. Export to a fresh directory. Check manifest hashes, current revision, computedRevision, review history, camera and units. Return paths and actual checks.
 
+## Batch intake and frontend delivery
+
+When building one map from several inventories, run `assemble` before `run`. Supply a project identity, revision and declared units, one or more inventory files, and the same-revision layout and optional scene. Inspect the assembly receipt for source digests, duplicates, plan-only objects, unmatched rows and unplaced buildings. Keep bounds in the declared world coordinate frame. Use schematic grid placement only when the caller wants an illustrative map. A draft intake plan can be requested before any classification or stage approval.
+
+Request `export({job,target:"web",out})` to produce a host integration. Serve the whole directory on the same HTTP(S) origin and use `map.json` and `embed.mjs`, or register the catalog/report pair in a host that implements the selection protocol. Confirm the host, iframe and descriptor use the same revision and parcel IDs. Validate at least a host-to-viewer selection, a viewer-to-host selection and restoring the selection after a reload in the target host. Report integration test scope separately from deployment and write-back. See `docs/INTEGRATION.md` for complete commands, host contracts and shareable handoff messages.
+
 ## Classification research loop
 
 - Read `run.classificationReview`. At `awaiting_research`, call `classification({job,action:"list"})`. For each request use host search, primary sources or reliable archival material. Disambiguate location, building or campus and construction phase. When a design name is fictional, investigate its recorded real-world prototype. An unlocated name can remain ambiguous. Complete searches for all requests before involving a human.

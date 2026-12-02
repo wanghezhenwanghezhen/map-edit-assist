@@ -2,6 +2,22 @@
 
 把建筑制作清单编成可复核的地块、白模和分析图。命令行和 stdio MCP 调用同一内核。苏州示例包含四处可查证的真实场所。分类可逐项查看来源。地块、道路、入口及白模尺寸采用原创教学示意，模型单位为米。
 
+## 多份建筑清单如何组成一张地图，并嵌入已有前端
+
+建筑同事可以交付一份或多份批量 JSON，地图同事提供同版地块和道路。工具按稳定地块／实例 ID 关联，保留同名的不同建筑。一个地块内的多栋楼和附属构件放在 `members[]`。按模板归并的建筑需求包会先展开为各个实例。宿主前端通过同源 iframe 查看平面、旋转白模、制作单、分类和来源，父子页面可以按相同 ID 互相定位。
+
+下面的公开样例把苏州博物馆本馆和西馆编为同一张教学地图。在仓库根目录安装依赖后运行以下三步。
+
+```sh
+node bin/cli.js assemble --project examples/batch/project.json --inventory examples/batch/buildings.json --plan examples/batch/plan.json --out museum-map.json --draft intake.html
+node bin/cli.js run --input museum-map.json --job museum-job --mode rules
+node bin/cli.js export --job museum-job --target web --out museum-web
+```
+
+直接打开 `intake.html` 可查入库数量和待落位对象。将 `museum-web/` 放在静态 HTTP(S) 服务下，打开其 `index.html` 就能试用完整的前端联动。已有网站可引入同目录的 `embed.mjs`。原建筑地图前端还可沿用 `map-edit/catalog.json` 和 `map-edit/report.html` 这两个入口。多份清单可重复传 `--inventory`。资料不足时，`run` 会按下文进入研究与复核，入库平面仍可查看。
+
+[批量输入字段、宿主代码与可转发对接话术](docs/INTEGRATION.md) · [公开批量样例](examples/batch)
+
 ## 安装并出图
 
 需要 **Node.js 22.13 或更高**。在独立仓库根目录或综合库的 `tools/map-edit-assist` 中运行：
@@ -15,7 +31,7 @@ node bin/cli.js export --job quay-job --out quay-export
 
 打开 `quay-export/preview/preview.html`，在右栏搜索「苏州博物馆本馆」。可切换平面与旋转白模，点击「检查建筑分类」查看每一项的部位、判断和来源。四张 PNG 及关系表位于 `quay-export/analyze/` 下。`manifest.json` 记录文件哈希、分类证据回执、审核人及版本。
 
-在检出的工具目录执行 `npm install -g .`，或下载发行包并执行 `npm install -g ./map-edit-assist-1.1.0.tgz`。安装后可从任意目录运行以下命令。
+在检出的工具目录执行 `npm install -g .`，或下载发行包并执行 `npm install -g ./map-edit-assist-1.2.0.tgz`。安装后可从任意目录运行以下命令。
 
 ```sh
 map-edit-assist example --out quay.json
@@ -155,7 +171,7 @@ map-edit-assist run --input quay.json --job manual-job
 {"mcpServers":{"map-edit-assist":{"command":"map-edit-assist-mcp","args":[]}}}
 ```
 
-MCP 暴露 run、classification、status、inspect、review、export。参数使用 camelCase，数组直接传 JSON，`view` 为对象。CLI 在 stdout 写 JSON，失败时用 stderr 和非零退出码。工具在选定的本地 job 和导出目录工作，地图宿主可读回 manifest。 [Agent 操作指引](skills/map-edit-assist/SKILL.md)
+MCP 暴露 assemble、run、classification、status、inspect、review、export。参数使用 camelCase，数组直接传 JSON，`view` 为对象。CLI 在 stdout 写 JSON，失败时用 stderr 和非零退出码。工具在选定的本地 job 和导出目录工作，地图宿主可读回 manifest。 [Agent 操作指引](skills/map-edit-assist/SKILL.md)
 
 ## 许可
 

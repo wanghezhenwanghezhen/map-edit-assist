@@ -10,6 +10,7 @@ import {html,maps,png} from './output.js';
 import {evidence} from './evidence.js';
 import {prepareBoard,batch,boardSummary} from './classification-job.js';
 import {reviewPage} from './classification-page.js';
+import {webDelivery} from './web-delivery.js';
 const sign=x=>sha(stable(x)),time=()=>new Date().toISOString(),json=x=>Buffer.from(JSON.stringify(x));
 const sourceDir=new URL('./',import.meta.url);
 const buildHash=sign(fs.readdirSync(sourceDir).sort().map(name=>[name,sha(fs.readFileSync(new URL(name,sourceDir)))]));
@@ -113,7 +114,7 @@ export async function run(opt){
       s.extras[stage]=[store.put(stage+'.json',json(rows))];
       if(stage==='classify')s.extras[stage].push(store.put('classification-review.html',reviewPage(board)));
       if(stage==='massing'){
-        scene={mapId:input.mapId,title:input.title,description:input.description,revision:input.revision,profileVersion:input.profileVersion,units:input.units,camera:input.camera,parcels:rows,roads:input.roads??[],sites:input.sites??[]};
+        scene={mapId:input.mapId,title:input.title,description:input.description,revision:input.revision,sourcePlanHash:input.sourcePlanHash,sourceDigests:input.sourceDigests,profileVersion:input.profileVersion,units:input.units,camera:input.camera,parcels:rows,roads:input.roads??[],sites:input.sites??[]};
         model=glb(scene);s.extras[stage].push(store.put('scene.json',json(scene)),store.put('city.glb',model));
       }
       if((stage==='classify'&&board.state!=='ready')||!refs.every(accepted)){store.save(s);return summary(s);}
@@ -122,7 +123,7 @@ export async function run(opt){
       const refs=s.extras.massing,taskRef=s.extras.inventory[0];
       const previewView=selectView(input,{},ids);
       const preview=record(s,store,'preview',null,[refs.map(v=>v.sha256),taskRef.sha256,previewView],modeFor(input,'preview',opt),()=>({
-        files:[['view.json',json(previewView)],['preview.html',Buffer.from(html(scene,model,previewView,[...context.values()].map(c=>c.inventory),board))],['camera.png',png(drawing(scene,previewView))]],
+        files:[['view.json',json(previewView)],['preview.html',Buffer.from(html(scene,model,previewView,[...context.values()].map(c=>c.inventory),board,refs.find(f=>f.name==='scene.json').sha256))],['camera.png',png(drawing(scene,previewView))]],
         checks:['offline HTML, glTF model and same-scene camera image generated'],gaps:scene.parcels.filter(p=>!p.rect).map(p=>p.id+': rect')}));
       if(!accepted(preview)){store.save(s);return summary(s);}
     }
@@ -206,12 +207,25 @@ export function exportJob(opt){return withJob(opt.job,false,(s,store)=>{
     for(const ref of refs){const name=stage+'/'+ref.name;files.set(name,ref);entries.push({file:name,sha256:ref.sha256,bytes:ref.bytes,stage,reviewState:g.state,artifactHash:g.artifactHash});}
   }
   need(entries.length,'No current artifacts in requested scope');
+  need(!opt.target||['web','files'].includes(opt.target),'Unknown export target');
+  const generated=new Map();
+  if(opt.target==='web'){
+    need(!opt.stage,'Web delivery needs the full job scope; omit stage');
+    const sceneRef=files.get('massing/scene.json'),report=files.get('preview/preview.html');
+    need(sceneRef&&report,'Run through preview and resolve the classification gates before exporting a web bundle');
+    const additions=webDelivery(JSON.parse(store.get(sceneRef)),sceneRef.sha256,s,entries,opt.catalogBase);
+    for(const [file,value] of Object.entries({...additions,'map-edit/report.html':store.get(report)})){
+      const bytes=Buffer.from(value);generated.set(file,bytes);
+      entries.push({file,sha256:sha(bytes),bytes:bytes.length,stage:'integration',reviewState:group(s,'preview').state,artifactHash:sceneRef.sha256});
+    }
+  }
   const manifest={mapId:s.mapId,jobId:s.jobId,revision:s.revision,inputsHash:s.inputsHash,toolVersion:VERSION,buildHash:s.buildHash,profileVersion:s.profileVersion,classificationHistory:s.classificationHistory??[],files:entries,
     reviews:Object.values(s.active).filter(r=>!opt.stage||r.stage===opt.stage).map(({stage,id,artifactHash,computedRevision,decision,actorType,reviewer,requiredActor,holds,gaps})=>({stage,id,artifactHash,computedRevision,decision,actorType,reviewer,requiredActor,holds,gaps})),history:s.history.filter(r=>!opt.stage||r.stage===opt.stage)};
   const manifestBytes=json(manifest);
   if(fs.existsSync(target)){need(fs.existsSync(path.join(target,'manifest.json'))&&sha(fs.readFileSync(path.join(target,'manifest.json')))===sha(manifestBytes)&&entries.every(e=>fs.existsSync(path.join(target,e.file))&&sha(fs.readFileSync(path.join(target,e.file)))===e.sha256),'Export directory exists with different contents');return {out:target,files:entries.length,reused:true};}
   fs.mkdirSync(path.dirname(target),{recursive:true});const tmp=fs.mkdtempSync(target+'.tmp-');
   try{for(const [name,ref] of files){fs.mkdirSync(path.dirname(path.join(tmp,name)),{recursive:true});fs.writeFileSync(path.join(tmp,name),store.get(ref));}
+    for(const [name,bytes] of generated){const f=path.join(tmp,name);fs.mkdirSync(path.dirname(f),{recursive:true});fs.writeFileSync(f,bytes);}
     fs.writeFileSync(path.join(tmp,'manifest.json'),manifestBytes);fs.renameSync(tmp,target);
   }catch(e){fs.rmSync(tmp,{recursive:true,force:true});throw e;}
   return {out:target,files:entries.length,manifestHash:sha(manifestBytes)};

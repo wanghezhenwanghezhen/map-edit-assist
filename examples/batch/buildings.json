@@ -1,0 +1,458 @@
+{
+  "rows": [
+    {
+      "id": "N3",
+      "no": "N3",
+      "name": "苏州博物馆本馆",
+      "use": "博物馆展览",
+      "zone": "公共文化",
+      "color": "#d7dbcf",
+      "planningAction": "building",
+      "classification": {
+        "category": "文化建筑",
+        "space": "院落组群",
+        "design": "现代性建筑",
+        "aux": []
+      },
+      "classificationStudy": {
+        "subject": "苏州博物馆本馆",
+        "sources": [
+          {
+            "id": "museum-guide",
+            "title": "苏州博物馆 · 苏博建筑",
+            "url": "https://dx.szmuseum.com/views/NewsDetails.aspx?guid=b217b8f4-9ae5-492d-b21e-334d72367947",
+            "note": "馆方介绍了2006年开放的贝聿铭设计部分。中央大厅衔接前后庭院，两翼布置展区，大厅由钢构和玻璃引入天光。"
+          },
+          {
+            "id": "museum-architect",
+            "title": "PEI Architects · Suzhou Museum",
+            "url": "https://pei-architects.com/projects/suzhou-museum/",
+            "note": "项目页将苏州传统民居的深色屋面、白色墙面和园林空间列作设计借鉴，并说明展厅服务于中国文化藏品的陈列。"
+          }
+        ],
+        "axes": {
+          "category": {
+            "value": "文化建筑",
+            "reason": "苏州博物馆以收藏、研究和展示地方历史文化为主要职能。",
+            "sourceIds": [
+              "museum-guide",
+              "museum-architect"
+            ]
+          },
+          "space": {
+            "value": "院落组群",
+            "reason": "大厅在前庭与主庭院之间连接东西展区，院子参与组织参观路线。",
+            "sourceIds": [
+              "museum-guide"
+            ]
+          },
+          "design": {
+            "value": "现代性建筑",
+            "reason": "钢架支承的几何形天窗把自然光带入中央大厅，展陈空间采用现代博物馆的构造和采光方式。",
+            "sourceIds": [
+              "museum-guide"
+            ],
+            "detail": "几何坡顶与天光组织的当代博物馆",
+            "influences": [
+              {
+                "value": "苏州古典园林",
+                "part": "主庭院",
+                "reason": "池、石、桥和亭组织了展厅外的观景空间。",
+                "sourceIds": [
+                  "museum-guide",
+                  "museum-architect"
+                ]
+              },
+              {
+                "value": "江南传统民居",
+                "part": "墙面与屋面",
+                "reason": "以白墙搭配深灰花岗岩屋面，呼应当地民居的白墙与灰瓦。",
+                "sourceIds": [
+                  "museum-guide",
+                  "museum-architect"
+                ]
+              }
+            ]
+          }
+        },
+        "researcher": "Codex · 公开示例来源核查"
+      },
+      "arrangement": "仅抽取2006年馆舍的中央大厅、西部主展区和东部辅展区。两翼各以一个体量表示，中段留出院子。",
+      "entrance": [
+        38,
+        22
+      ],
+      "entranceStatus": "design",
+      "entranceSource": "教学街道的入口位置由本图设定。",
+      "members": [
+        {
+          "id": "central-hall",
+          "name": "中央大厅",
+          "role": "building",
+          "rings": [
+            [
+              [
+                40.8,
+                16.12,
+                0
+              ],
+              [
+                39.12,
+                17.8,
+                0
+              ],
+              [
+                36.88,
+                17.8,
+                0
+              ],
+              [
+                35.2,
+                16.12,
+                0
+              ],
+              [
+                35.2,
+                13.88,
+                0
+              ],
+              [
+                36.88,
+                12.2,
+                0
+              ],
+              [
+                39.12,
+                12.2,
+                0
+              ],
+              [
+                40.8,
+                13.88,
+                0
+              ]
+            ],
+            [
+              [
+                40.8,
+                16.12,
+                5.9
+              ],
+              [
+                39.12,
+                17.8,
+                5.9
+              ],
+              [
+                36.88,
+                17.8,
+                5.9
+              ],
+              [
+                35.2,
+                16.12,
+                5.9
+              ],
+              [
+                35.2,
+                13.88,
+                5.9
+              ],
+              [
+                36.88,
+                12.2,
+                5.9
+              ],
+              [
+                39.12,
+                12.2,
+                5.9
+              ],
+              [
+                40.8,
+                13.88,
+                5.9
+              ]
+            ],
+            [
+              [
+                39.25,
+                15.5,
+                7.2
+              ],
+              [
+                38.5,
+                16.25,
+                7.2
+              ],
+              [
+                37.5,
+                16.25,
+                7.2
+              ],
+              [
+                36.75,
+                15.5,
+                7.2
+              ],
+              [
+                36.75,
+                14.5,
+                7.2
+              ],
+              [
+                37.5,
+                13.75,
+                7.2
+              ],
+              [
+                38.5,
+                13.75,
+                7.2
+              ],
+              [
+                39.25,
+                14.5,
+                7.2
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "west-galleries",
+          "name": "西部主展区",
+          "rect": [
+            30,
+            7,
+            4.7,
+            12
+          ],
+          "height": 5.4,
+          "role": "building"
+        },
+        {
+          "id": "east-galleries",
+          "name": "东部辅展区",
+          "rect": [
+            42,
+            9,
+            4,
+            9
+          ],
+          "height": 4.6,
+          "role": "building"
+        }
+      ],
+      "needs": [
+        "庭院布局"
+      ],
+      "facts": [
+        {
+          "field": "庭院布局",
+          "value": "馆方记载中央大厅居中，两翼分别布置主展区和辅展区。",
+          "status": "confirmed",
+          "source": "苏州博物馆 · 苏博建筑",
+          "url": "https://dx.szmuseum.com/views/NewsDetails.aspx?guid=b217b8f4-9ae5-492d-b21e-334d72367947",
+          "observedAt": "2026-12-02"
+        }
+      ]
+    },
+    {
+      "id": "N4",
+      "no": "N4",
+      "name": "苏州博物馆西馆",
+      "use": "博物馆展览",
+      "zone": "公共文化",
+      "color": "#ccdbd8",
+      "planningAction": "building",
+      "classification": {
+        "category": "文化建筑",
+        "space": "建筑组团",
+        "design": "现代性建筑",
+        "aux": []
+      },
+      "classificationStudy": {
+        "subject": "苏州博物馆西馆",
+        "sources": [
+          {
+            "id": "west-architect",
+            "title": "gmp · Suzhou Museum West",
+            "url": "https://www.gmp.de/en/projects/11611/suzhou-museum-west",
+            "note": "设计方用十个方体组织西馆，方体围绕由屋顶引光的中庭展开。"
+          },
+          {
+            "id": "west-museum",
+            "title": "苏州博物馆 · 基本陈列（西馆）",
+            "url": "https://dx.szmuseum.com/views/NewsDetails.aspx?guid=7543ca69-e4db-47b6-a418-f3a1b4776b08",
+            "note": "馆方列出基本陈列与教育空间，包含国际合作展厅和面向青少年的探索体验馆。"
+          }
+        ],
+        "axes": {
+          "category": {
+            "value": "文化建筑",
+            "reason": "基本陈列、国际合作展厅与青少年教育共同构成博物馆的公共文化用途。",
+            "sourceIds": [
+              "west-museum"
+            ]
+          },
+          "space": {
+            "value": "建筑组团",
+            "reason": "十个可辨认的方体围绕中庭组织为一处博物馆。",
+            "sourceIds": [
+              "west-architect"
+            ]
+          },
+          "design": {
+            "value": "现代性建筑",
+            "reason": "以重复的立方体建立体量秩序，通过带状顶光照亮中庭。",
+            "sourceIds": [
+              "west-architect"
+            ],
+            "detail": "立方体的模数化组合"
+          }
+        },
+        "researcher": "Codex · 公开示例来源核查"
+      },
+      "arrangement": "十个方体按教学方阵编号，中间留空表示中庭。编号仅供选择构件。",
+      "entrance": [
+        57,
+        22
+      ],
+      "entranceStatus": "design",
+      "entranceSource": "教学街道的入口位置由本图设定。",
+      "members": [
+        {
+          "id": "volume-1",
+          "name": "博物馆方体 1",
+          "rect": [
+            48,
+            6,
+            3.8,
+            3.8
+          ],
+          "height": 3.8,
+          "role": "building"
+        },
+        {
+          "id": "volume-2",
+          "name": "博物馆方体 2",
+          "rect": [
+            52.5,
+            6,
+            3.8,
+            3.8
+          ],
+          "height": 3.8,
+          "role": "building"
+        },
+        {
+          "id": "volume-3",
+          "name": "博物馆方体 3",
+          "rect": [
+            57,
+            6,
+            3.8,
+            3.8
+          ],
+          "height": 3.8,
+          "role": "building"
+        },
+        {
+          "id": "volume-4",
+          "name": "博物馆方体 4",
+          "rect": [
+            61.5,
+            6,
+            3.8,
+            3.8
+          ],
+          "height": 3.8,
+          "role": "building"
+        },
+        {
+          "id": "volume-5",
+          "name": "博物馆方体 5",
+          "rect": [
+            48,
+            10.5,
+            3.8,
+            3.8
+          ],
+          "height": 3.8,
+          "role": "building"
+        },
+        {
+          "id": "volume-6",
+          "name": "博物馆方体 6",
+          "rect": [
+            61.5,
+            10.5,
+            3.8,
+            3.8
+          ],
+          "height": 3.8,
+          "role": "building"
+        },
+        {
+          "id": "volume-7",
+          "name": "博物馆方体 7",
+          "rect": [
+            48,
+            15,
+            3.8,
+            3.8
+          ],
+          "height": 3.8,
+          "role": "building"
+        },
+        {
+          "id": "volume-8",
+          "name": "博物馆方体 8",
+          "rect": [
+            52.5,
+            15,
+            3.8,
+            3.8
+          ],
+          "height": 3.8,
+          "role": "building"
+        },
+        {
+          "id": "volume-9",
+          "name": "博物馆方体 9",
+          "rect": [
+            57,
+            15,
+            3.8,
+            3.8
+          ],
+          "height": 3.8,
+          "role": "building"
+        },
+        {
+          "id": "volume-10",
+          "name": "博物馆方体 10",
+          "rect": [
+            61.5,
+            15,
+            3.8,
+            3.8
+          ],
+          "height": 3.8,
+          "role": "building"
+        }
+      ],
+      "needs": [],
+      "facts": [
+        {
+          "field": "设计方登记的方体数量",
+          "value": 10,
+          "status": "confirmed",
+          "source": "gmp · Suzhou Museum West",
+          "url": "https://www.gmp.de/en/projects/11611/suzhou-museum-west",
+          "observedAt": "2026-12-02"
+        }
+      ]
+    }
+  ]
+}

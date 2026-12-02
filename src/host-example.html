@@ -1,0 +1,13 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>建筑地图</title><style>*{box-sizing:border-box}body{margin:0;color:#203f39;background:#eef0e9;font:16px/1.5 "Source Sans 3","Microsoft YaHei",sans-serif}header{padding:14px 3vw;display:flex;align-items:center;gap:14px;flex-wrap:wrap}h1{font-size:22px;margin:0 auto 0 0}select{font:inherit;max-width:100%}iframe{display:block;height:calc(100vh - 75px)}#status{margin:0 3vw}</style>
+<header><h1 id="title">建筑地图</h1><label>地块 <select id="parcel"><option>正在读取</option></select></label><label>视图 <select id="module"><option value="city">地图与白模</option><option value="atlas">制作单</option><option value="rules">分类</option><option value="workflow">规划</option><option value="evidence">依据</option></select></label></header>
+<p id="status" role="status"></p><main id="map"></main><script type="module">
+import {mountMap} from './embed.mjs';
+const parcel=document.querySelector('#parcel');
+try{
+  const map=await mountMap(document.querySelector('#map'),{url:'./map.json',onSelection:id=>{parcel.value=id;},onError:e=>{document.querySelector('#status').textContent=e.message;}});
+  document.querySelector('#title').textContent=map.data.title;parcel.replaceChildren();
+  for(const p of map.data.parcels)parcel.add(new Option(p.name+' · '+p.no,p.id));
+  parcel.onchange=()=>map.select(parcel.value);document.querySelector('#module').onchange=e=>map.show(e.target.value);
+}catch(e){document.querySelector('#status').textContent=e.message;}
+</script></html>
