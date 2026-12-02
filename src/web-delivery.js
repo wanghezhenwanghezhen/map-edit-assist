@@ -1,3 +1,4 @@
+import {mapHeading} from './design-presets.js';
 import fs from 'node:fs';
 import {footprint} from './geometry.js';
 const source=name=>fs.readFileSync(new URL(name,import.meta.url));
@@ -14,7 +15,7 @@ export function webDelivery(scene,sceneHash,state,entries,baseFile){
     rings:thumbRings(p)}));
   const base=baseFile?JSON.parse(fs.readFileSync(baseFile,'utf8').replace(/^\uFEFF/,'')):{};
   const catalog={profiles:base.profiles??{stages:[],types:[]},skills:base.skills??[],skillRevision:base.skillRevision??'',contracts:base.contracts??[],
-    mapId:scene.mapId,title:scene.title??scene.mapId,revision:scene.sourcePlanHash??state.inputsHash,mapRevision:scene.revision,sceneHash,parcels:items.filter(p=>p.rect)};
+    mapId:scene.mapId,title:mapHeading(scene).title,revision:scene.sourcePlanHash??state.inputsHash,mapRevision:scene.revision,sceneHash,parcels:items.filter(p=>p.rect)};
   const descriptor={schema:'map-edit-assist.web/1',...identity,title:catalog.title,planSha256:catalog.revision,units:scene.units,scope:state.scope,
     preview:'map-edit/report.html',catalog:'map-edit/catalog.json',manifest:'manifest.json',model:'massing/city.glb',scene:'massing/scene.json',inventory:'inventory/inventory.json',
     modules:['city','atlas','rules','workflow','evidence'],parcels:items.map(({id,no,name,placement})=>({id,no,name,placement})),

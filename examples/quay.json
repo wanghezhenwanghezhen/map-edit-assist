@@ -1,4 +1,5 @@
 {
+  "mapMeta": {"city":"苏州","example":true,"partial":true,"updatedAt":"2026-12-02"},
   "mapId": "suzhou-study-map",
   "title": "苏州书店、园林与博物馆 · 教学示意图",
   "revision": "suzhou-studies-2026-12-02.1",
@@ -102,6 +103,7 @@
           "name": "前楼",
           "rect": [1, 16, 11, 4],
           "height": 5,
+          "buildingId": "N1/front",
           "role": "building"
         },
         {
@@ -109,6 +111,7 @@
           "name": "后楼",
           "rect": [1, 8, 10, 4],
           "height": 6,
+          "buildingId": "N1/rear",
           "role": "building"
         },
         {
@@ -116,6 +119,7 @@
           "name": "庭院长廊",
           "rect": [1, 12, 1, 4],
           "height": 2.6,
+          "buildingId": "N1/front",
           "role": "building",
           "group": "front"
         }
@@ -202,6 +206,7 @@
           "name": "远香堂",
           "rect": [16, 16, 8, 3],
           "height": 4.5,
+          "buildingId": "N2/garden-hall",
           "role": "building"
         },
         {
@@ -209,6 +214,7 @@
           "name": "荷风四面亭",
           "rect": [23, 8, 3, 3],
           "height": 3.2,
+          "buildingId": "N2/garden-pavilion",
           "role": "building"
         },
         {
@@ -328,6 +334,7 @@
         {
           "id": "central-hall",
           "name": "中央大厅",
+          "buildingId": "N3/museum",
           "role": "building",
           "rings": [
             [
@@ -367,6 +374,7 @@
           "name": "西部主展区",
           "rect": [30, 7, 4.7, 12],
           "height": 5.4,
+          "buildingId": "N3/museum",
           "role": "building"
         },
         {
@@ -374,6 +382,7 @@
           "name": "东部辅展区",
           "rect": [42, 9, 4, 9],
           "height": 4.6,
+          "buildingId": "N3/museum",
           "role": "building"
         }
       ],
@@ -458,6 +467,7 @@
           "name": "博物馆方体 1",
           "rect": [48, 6, 3.8, 3.8],
           "height": 3.8,
+          "buildingId": "N4/museum",
           "role": "building"
         },
         {
@@ -465,6 +475,7 @@
           "name": "博物馆方体 2",
           "rect": [52.5, 6, 3.8, 3.8],
           "height": 3.8,
+          "buildingId": "N4/museum",
           "role": "building"
         },
         {
@@ -472,6 +483,7 @@
           "name": "博物馆方体 3",
           "rect": [57, 6, 3.8, 3.8],
           "height": 3.8,
+          "buildingId": "N4/museum",
           "role": "building"
         },
         {
@@ -479,6 +491,7 @@
           "name": "博物馆方体 4",
           "rect": [61.5, 6, 3.8, 3.8],
           "height": 3.8,
+          "buildingId": "N4/museum",
           "role": "building"
         },
         {
@@ -486,6 +499,7 @@
           "name": "博物馆方体 5",
           "rect": [48, 10.5, 3.8, 3.8],
           "height": 3.8,
+          "buildingId": "N4/museum",
           "role": "building"
         },
         {
@@ -493,6 +507,7 @@
           "name": "博物馆方体 6",
           "rect": [61.5, 10.5, 3.8, 3.8],
           "height": 3.8,
+          "buildingId": "N4/museum",
           "role": "building"
         },
         {
@@ -500,6 +515,7 @@
           "name": "博物馆方体 7",
           "rect": [48, 15, 3.8, 3.8],
           "height": 3.8,
+          "buildingId": "N4/museum",
           "role": "building"
         },
         {
@@ -507,6 +523,7 @@
           "name": "博物馆方体 8",
           "rect": [52.5, 15, 3.8, 3.8],
           "height": 3.8,
+          "buildingId": "N4/museum",
           "role": "building"
         },
         {
@@ -514,6 +531,7 @@
           "name": "博物馆方体 9",
           "rect": [57, 15, 3.8, 3.8],
           "height": 3.8,
+          "buildingId": "N4/museum",
           "role": "building"
         },
         {
@@ -521,6 +539,7 @@
           "name": "博物馆方体 10",
           "rect": [61.5, 15, 3.8, 3.8],
           "height": 3.8,
+          "buildingId": "N4/museum",
           "role": "building"
         }
       ],

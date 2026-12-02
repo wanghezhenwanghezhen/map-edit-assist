@@ -2,6 +2,12 @@
 
 把建筑制作清单编成可复核的地块、白模和分析图。命令行和 stdio MCP 调用同一内核。苏州示例包含四处可查证的真实场所。分类可逐项查看来源。地块、道路、入口及白模尺寸采用原创教学示意，模型单位为米。
 
+## 分类筛选、设计词包与地图点选
+
+在「分类筛选」中点一次细分项选中，再点一次取消。同组可多选，跨组同时生效。「设计取向补充项」分城市特色和设计补充。项目可接入自己的 20 词预制包，用带来源的对象记录关联标签。打开「逐栋筛选」可单独控制实例显隐。点击图中的构件、道路、入口、高点、连线或遮挡区域，右栏才显示对应简介与相关分析。分区口径随功能分区图出现，最近三种功能随空间联通图出现。
+
+[接入城市词包、定义建筑数和阅读制作单](docs/DESIGN-PRESETS.md)
+
 ## 在平台内筛选、试排和追加 Skill
 
 建筑与地图数据组可先在同一平台学习资料、对比候选和试排位置。平台保管编辑中的地图，负责保存版本、调度 Skill 和显示待采纳结果。地图助手按稳定实例 ID 读取一版快照。标为“入选”且“已落位”、带有效地块边界的候选进入本轮制作；暂缓项及试排坐标留在平台继续编辑。
@@ -39,7 +45,7 @@ node bin/cli.js export --job quay-job --out quay-export
 
 打开 `quay-export/preview/preview.html`，在右栏搜索「苏州博物馆本馆」。可切换平面与旋转白模，点击「检查建筑分类」查看每一项的部位、判断和来源。四张 PNG 及关系表位于 `quay-export/analyze/` 下。`manifest.json` 记录文件哈希、分类证据回执、审核人及版本。
 
-在检出的工具目录执行 `npm install -g .`，或下载发行包并执行 `npm install -g ./map-edit-assist-1.3.0.tgz`。安装后可从任意目录运行以下命令。
+在检出的工具目录执行 `npm install -g .`，或下载发行包并执行 `npm install -g ./map-edit-assist-1.4.0.tgz`。安装后可从任意目录运行以下命令。
 
 ```sh
 map-edit-assist example --out quay.json
@@ -179,7 +185,7 @@ map-edit-assist run --input quay.json --job manual-job
 {"mcpServers":{"map-edit-assist":{"command":"map-edit-assist-mcp","args":[]}}}
 ```
 
-MCP 暴露 platform_skill、assemble、run、classification、status、inspect、review、export。参数使用 camelCase，数组直接传 JSON，`view` 为对象。CLI 在 stdout 写 JSON，失败时用 stderr 和非零退出码。工具在选定的本地 job 和导出目录工作，地图宿主可读回 manifest。[Agent 操作指引](skills/map-edit-assist/SKILL.md)
+MCP 暴露 attach_presets、platform_skill、assemble、run、classification、status、inspect、review、export。参数使用 camelCase，数组直接传 JSON，`view` 为对象。CLI 在 stdout 写 JSON，失败时用 stderr 和非零退出码。工具在选定的本地 job 和导出目录工作，地图宿主可读回 manifest。[Agent 操作指引](skills/map-edit-assist/SKILL.md)
 
 ## 许可
 

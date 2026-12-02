@@ -208,7 +208,9 @@ export function assemble(opt){
   const orphan=[...objects.keys()].filter(id=>!mapped.has(id));need(!orphan.length,'Scene objects without a plan or inventory ID: '+orphan.slice(0,5).join(', '));
   placeMissing(parcels,roads,sites,policy);
   const schematic=parcels.filter(p=>p.placement==='schematic-grid').map(p=>p.id).sort();
-  const map=validate({...project,...(registered.length||project.informationSkills?{informationSkills:registry}:{}),units:{...project.units,heightCurve:curves[0]},
+  const designPresets=project.designPresets??docs.find(d=>d.designPresets)?.designPresets;
+  if(designPresets)for(const d of docs)if(d.designPresets)need(stable(designPresets)===stable(d.designPresets),'Design preset versions differ between sources');
+  const map=validate({...project,mapMeta:project.mapMeta??docs.find(d=>d.mapMeta)?.mapMeta,designPresets,...(registered.length||project.informationSkills?{informationSkills:registry}:{}),units:{...project.units,heightCurve:curves[0]},
     sourcePlanHash:layout.flat&&/^[a-f0-9]{64}$/i.test(plan?.value?.hash??'')?plan.value.hash:layout.catalog?layout.sourceHash:plan?.digest??[...pins][0],
     sourceDigests:{inventories:batches.map(b=>b.digest),plan:plan?.digest,scene:sceneFile?.digest,layoutBaseline:layout.sourceHash},
     description:[project.description,schematic.length?'自动排布的 '+schematic.length+' 个地块采用示意位置。':''].filter(Boolean).join(' '),

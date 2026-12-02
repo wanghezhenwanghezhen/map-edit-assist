@@ -5,6 +5,7 @@ import {run,status,review,exportJob} from '../src/workflow.js';
 import {inspect} from '../src/inspect.js';
 import {assemble} from '../src/assemble.js';
 import {platformSkill} from '../src/platform-skills.js';
+import {attachPresets} from '../src/preset-intake.js';
 import readline from 'node:readline/promises';
 import {manageClassification} from '../src/classification-host.js';
 import {serveClassification,openReviewWindow} from '../src/classification-server.js';
@@ -27,7 +28,7 @@ async function classification(opt,channel={}){
   }
   return manageClassification(opt,channel);
 }
-export const operations={assemble,run,status,inspect,classification,review,platform_skill:platformSkill,export:exportJob};
+export const operations={attach_presets:attachPresets,assemble,run,status,inspect,classification,review,platform_skill:platformSkill,export:exportJob};
 export function parse(argv) {
   const opts={},bool=new Set(['online','history','refreshEvidence','serve','open']);
   for(let i=0;i<argv.length;i++){
@@ -37,7 +38,7 @@ export function parse(argv) {
     const v=argv[++i];if(!v||v.startsWith('--'))throw Error('Missing '+arg);
     if(['analyses','parcels'].includes(key))opts[key]=v.split(',');else if(key==='view'){const d=JSON.parse(fs.readFileSync(v,'utf8'));opts[key]=d.view??d;}
     else if(['evidence','result'].includes(key))opts[key]=JSON.parse(fs.readFileSync(v,'utf8').replace(/^\uFEFF/,''));
-    else if(key==='inventory'&&opts.inventory)opts.inventory=[].concat(opts.inventory,v);
+    else if(['inventory','pack'].includes(key)&&opts[key])opts[key]=[].concat(opts[key],v);
     else opts[key]=v;
   }
   return opts;
@@ -48,6 +49,7 @@ if(process.argv[1]&&fs.realpathSync(process.argv[1])===fs.realpathSync(fileURLTo
     if(command==='example'){const out=parse(args).out??'quay.json';fs.copyFileSync(new URL('../examples/quay.json',import.meta.url),out,fs.constants.COPYFILE_EXCL);console.log(JSON.stringify({input:path.resolve(out)}));}
     else if(!command||['--help','help'].includes(command))console.log([
       'map-edit-assist example --out suzhou.json',
+      'map-edit-assist attach_presets --input MAP --expected-revision BASE --next-revision NEXT --pack CITY.json [--pack DESIGN.json] --out NEW.json',
       'map-edit-assist platform_skill --action describe|context|propose [--input SNAPSHOT] [--skill-id ID] [--parcels A,B] [--result RESULT --next-revision REV]',
       'map-edit-assist assemble --project PROJECT --inventory ROWS [--plan PLAN] [--scene SCENE] [--layout preserve|grid] --out INPUT [--draft INTAKE.html]',
       'map-edit-assist run --input INPUT --job JOB [--mode manual|ai_managed|rules] [--until STAGE] [--parcels ID,ID] [--analyses KIND,KIND] [--view FILE] [--expected-revision REV] [--online] [--research-with codex]',

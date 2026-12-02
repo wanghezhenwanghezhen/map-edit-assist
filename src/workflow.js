@@ -3,6 +3,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import {classify,research,inventory,mass,validate,VERSION,stages,modes,need} from './model.js';
 import {kinds} from './geometry.js';
+import {mapHeading} from './design-presets.js';
 import {drawing} from './draw.js';
 import {withJob,sha,stable} from './files.js';
 import {glb} from './glb.js';
@@ -118,7 +119,7 @@ export async function run(opt){
       s.extras[stage]=[store.put(stage+'.json',json(rows))];
       if(stage==='classify')s.extras[stage].push(store.put('classification-review.html',reviewPage(board)));
       if(stage==='massing'){
-        scene={mapId:input.mapId,title:input.title,description:input.description,revision:input.revision,sourcePlanHash:input.sourcePlanHash,sourceDigests:input.sourceDigests,profileVersion:input.profileVersion,units:input.units,camera:input.camera,parcels:rows,roads:input.roads??[],sites:input.sites??[]};
+        scene={mapId:input.mapId,mapMeta:input.mapMeta,designPresets:input.designPresets,title:input.title,description:input.description,revision:input.revision,sourcePlanHash:input.sourcePlanHash,sourceDigests:input.sourceDigests,profileVersion:input.profileVersion,units:input.units,camera:input.camera,parcels:rows,roads:input.roads??[],sites:input.sites??[]};
         model=glb(scene);s.extras[stage].push(store.put('scene.json',json(scene)),store.put('city.glb',model));
       }
       if((stage==='classify'&&board.state!=='ready')||!refs.every(accepted)){store.save(s);return summary(s);}
@@ -146,7 +147,7 @@ export async function run(opt){
         const {zoneMode,nearby,samplesPerUnit,...sharedView}=view;
         const scopedView={...sharedView,...(kind==='functionalZones'?{zoneMode}:{}),...(kind==='streetConnectivity'?{nearby}:{}),...(kind==='occlusion'?{samplesPerUnit}:{})};
         const analysisNotes=input.parcels.filter(p=>active.has(p.id)).flatMap(p=>annotations(p,'analyze').map(n=>({parcelId:p.id,...n})));
-        const stamp=[core,scene.units,scopedView,scene.parcels.map(p=>[p.id,p.rect,p.color,p.members.map(m=>[m.color,m.rings])]),scene.roads,scene.sites,analysisNotes];
+        const stamp=[core,mapHeading(scene),scene.units,scopedView,scene.parcels.map(p=>[p.id,p.rect,p.color,p.members.map(m=>[m.color,m.rings])]),scene.roads,scene.sites,analysisNotes];
         if(!analyses.includes(kind)){
           const sig=sign([VERSION,buildHash,s.profileVersion,s.profileHash,stage,null,stamp]);if(s.cache[sig])s.active[slot]=s.cache[sig];continue;
         }

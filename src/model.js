@@ -1,7 +1,8 @@
 import {footprint} from './geometry.js';
 import {assess,hints} from './classification.js';
 import {candidateState,skillRegistry} from './platform-skills.js';
-export const VERSION='1.3.0';
+import {validateDesignPacks} from './design-presets.js';
+export const VERSION='1.4.0';
 export const stages=['classify','research','inventory','massing','preview','analyze'];
 export const modes=['manual','ai_managed','rules'];
 export function need(ok,message){if(!ok)throw Error(message);}
@@ -14,6 +15,7 @@ export function validate(input) {
   if(u.heightCurve)need(u.heightCurve.length>=2&&u.heightCurve.every((p,i)=>p.length===2&&p.every(number)&&(!i||(p[0]>u.heightCurve[i-1][0]&&p[1]>=u.heightCurve[i-1][1]))),'Invalid measured-to-game height curve');
   need(Array.isArray(input.parcels)&&input.parcels.length,'Expected parcel inventory');
   skillRegistry(input.informationSkills);
+  validateDesignPacks(input.designPresets,input.mapMeta,input.parcels);
   for(const p of input.parcels)if(p.selection!==undefined)need(candidateState(p)==='selected'&&p.selection.placement==='placed'&&p.rect&&p.placement!=='schematic-grid','Candidate not selected and placed: '+p.id);
   const ids=new Set();
   for(const [rows,road] of [[input.parcels,false],[input.roads??[],true],[input.sites??[],true]])for(const p of rows){
@@ -65,7 +67,7 @@ export function inventory(p,c,r){
     return item;
   });
   return {id:p.id,no:p.no,name:p.name,rect:p.rect,color:p.color,classification:c.classification,classificationEvidence:c.classificationEvidence,
-    raw:c.raw,selection:p.selection,placement:p.placement,geometrySource:p.geometrySource,sourceParcelId:p.sourceParcelId,templateId:p.templateId,boundaryRing:p.boundaryRing,productionTasks:p.productionTasks,
+    designTags:p.designTags,raw:c.raw,selection:p.selection,placement:p.placement,geometrySource:p.geometrySource,sourceParcelId:p.sourceParcelId,templateId:p.templateId,boundaryRing:p.boundaryRing,productionTasks:p.productionTasks,
     planningAction:c.planningAction,use:p.use,zone:p.zone,priority:p.priority,landscape:p.landscape,publicUse:p.publicUse,
     entrance:p.entrance,entranceStatus:p.entranceStatus,entranceSource:p.entranceSource,entryHint:p.entryHint,host:p.host,neighbors:p.neighbors??[],productionMembers:p.productionMembers,arrangement:p.arrangement,acceptance:p.acceptance,members,facts:r.facts,
     gaps:[...new Set([...c.gaps,...r.gaps,...(p.rect?[]:['rect'])])],checks:p.checks??['Verify boundary, entrance, member roles and dimensions']};

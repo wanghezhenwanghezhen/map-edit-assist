@@ -88,6 +88,7 @@
         {
           "id": "central-hall",
           "name": "中央大厅",
+          "buildingId": "N3/museum",
           "role": "building",
           "rings": [
             [
@@ -228,6 +229,7 @@
             12
           ],
           "height": 5.4,
+          "buildingId": "N3/museum",
           "role": "building"
         },
         {
@@ -240,6 +242,7 @@
             9
           ],
           "height": 4.6,
+          "buildingId": "N3/museum",
           "role": "building"
         }
       ],
@@ -331,6 +334,7 @@
             3.8
           ],
           "height": 3.8,
+          "buildingId": "N4/museum",
           "role": "building"
         },
         {
@@ -343,6 +347,7 @@
             3.8
           ],
           "height": 3.8,
+          "buildingId": "N4/museum",
           "role": "building"
         },
         {
@@ -355,6 +360,7 @@
             3.8
           ],
           "height": 3.8,
+          "buildingId": "N4/museum",
           "role": "building"
         },
         {
@@ -367,6 +373,7 @@
             3.8
           ],
           "height": 3.8,
+          "buildingId": "N4/museum",
           "role": "building"
         },
         {
@@ -379,6 +386,7 @@
             3.8
           ],
           "height": 3.8,
+          "buildingId": "N4/museum",
           "role": "building"
         },
         {
@@ -391,6 +399,7 @@
             3.8
           ],
           "height": 3.8,
+          "buildingId": "N4/museum",
           "role": "building"
         },
         {
@@ -403,6 +412,7 @@
             3.8
           ],
           "height": 3.8,
+          "buildingId": "N4/museum",
           "role": "building"
         },
         {
@@ -415,6 +425,7 @@
             3.8
           ],
           "height": 3.8,
+          "buildingId": "N4/museum",
           "role": "building"
         },
         {
@@ -427,6 +438,7 @@
             3.8
           ],
           "height": 3.8,
+          "buildingId": "N4/museum",
           "role": "building"
         },
         {
@@ -439,6 +451,7 @@
             3.8
           ],
           "height": 3.8,
+          "buildingId": "N4/museum",
           "role": "building"
         }
       ],

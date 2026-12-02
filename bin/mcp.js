@@ -4,6 +4,7 @@ import {operations} from './cli.js';
 import {VERSION} from '../src/model.js';
 const str={type:'string'},arr={type:'array',items:str},common={job:str};
 const definitions={
+  attach_presets:[{input:str,snapshot:{type:'object'},packs:{type:'array',items:{type:'object'}},expectedRevision:str,nextRevision:str,out:str},['packs','expectedRevision','nextRevision'],'Validate city and design tags and return a new map or candidate snapshot. Supply either snapshot or input.'],
   platform_skill:[{action:{enum:['describe','context','propose']},snapshot:{type:'object'},input:str,skillId:str,parcels:arr,result:{type:'object'},nextRevision:str},['action'],'Describe the map-side adapter, get the scoped context for a registered information Skill, or validate its result and return a draft for the platform to compare and save. Pass snapshots and results inline.'],
   assemble:[{project:str,inventory:{oneOf:[str,arr]},plan:str,scene:str,out:str,draft:str,layout:{enum:['preserve','grid']}},['project','inventory','out'],'Join batch building rows, plan and optional scene by stable parcel ID into one versioned map input. Return missing placements and source bindings.'],
   run:[{...common,input:str,mode:{enum:['manual','ai_managed','rules']},until:str,parcels:arr,analyses:arr,expectedRevision:str,view:{type:'object'},online:{type:'boolean'},refreshEvidence:{type:'boolean'}},['job','input'],'Build or resume a versioned map job.'], 

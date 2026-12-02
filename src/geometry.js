@@ -167,14 +167,14 @@ function streets(scene,view,visible) {
     for(let j=0;j<gates.length;j++){const b=gates[j],pb=byId.get(b.parcelId),len=d.get(b.node);
       if(i===j||len===undefined)continue;
       const same=pa.classification?.category===pb.classification?.category;
-      const functionLabel=pb.use??pb.zone,wantNearby=pa.id===view.selected&&functionLabel&&functionLabel!==(pa.use??pa.zone);
+      const functionLabel=pb.zone??pb.use,wantNearby=pa.id===view.selected&&functionLabel&&functionLabel!==(pa.zone??pa.use)&&!['reserve','resolve_use'].includes(pb.planningAction);
       if(!(j>i&&same)&&!wantNearby)continue;
       const path=[];for(let at=b.node;at!==undefined;at=prev.get(at))path.push(coordinates.get(at));
       const e={from:pa.id,to:pb.id,category:pa.classification?.category,distance:len,path:path.reverse()};
       if(j>i&&same)links.push(e);
-      if(wantNearby&&(!nearest.has(functionLabel)||nearest.get(functionLabel).distance>len))nearest.set(functionLabel,{...e,function:functionLabel});
+      if(wantNearby&&(!nearest.has(functionLabel)||nearest.get(functionLabel).distance>len||(nearest.get(functionLabel).distance===len&&pb.id<nearest.get(functionLabel).to)))nearest.set(functionLabel,{...e,function:functionLabel});
     }
-    nearby.push(...[...nearest.values()].sort((a,b)=>a.distance-b.distance).slice(0,3));
+    nearby.push(...[...nearest.values()].sort((a,b)=>a.distance-b.distance||a.to.localeCompare(b.to)).slice(0,3));
   }
   const connected=new Set(gates.map(g=>g.parcelId));
   return {gates,rows:forest(gates.map(g=>g.parcelId),links),nearby,isolated:visible.filter(p=>p.planningAction!=='reserve'&&!connected.has(p.id)).map(p=>p.id)};
@@ -236,13 +236,24 @@ function sight(scene,view,visible) {
     if(roadIds.has(back)){roads.push(r);continue;}
     fronts.set(front,(fronts.get(front)??0)+1);if(fraction>=.9)nearFull.add(back);rows.push(r);
   }
+  // Keep hit IDs only for interactive renders. Each merged strip must have identical contributors.
+  const hits=new Map(),relations=[...rows,...roads];
+  if(view.pickable){
+    const index=new Map(relations.map((r,i)=>[JSON.stringify([r.front,r.back]),i]));
+    for(const [k,f,b] of pixelList){
+      if(!hits.has(k))hits.set(k,[]);
+      hits.get(k).push(index.get(JSON.stringify([f,b])));
+    }
+  }
   const marks=new Map(),roadMarks=new Map();
   for(const [k,,b] of pixelList)if(roadIds.has(b)){const id=bodies.get(b).parcelId;if(!roadMarks.has(id))roadMarks.set(id,new Set());roadMarks.get(id).add(k);}
   for(const [k,f,b] of pixelList)marks.set(k,Math.max(marks.get(k)??0,roadIds.has(b)?30:nearFull.has(b)?75:fronts.get(f)>1?60:45));
   const patches=[];
   for(const [k,level] of [...marks].sort((a,b)=>a[0]-b[0])){
     const x=k%stride,y=Math.floor(k/stride),last=patches.at(-1);
-    if(last&&last[1]===y&&last[0]+last[2]===x&&last[3]===level)last[2]++;else patches.push([x,y,1,level]);
+    const pick=hits.get(k)?.join(',');
+    if(last&&last[1]===y&&last[0]+last[2]===x&&last[3]===level&&last[4]===pick)last[2]++;
+    else patches.push(pick===undefined?[x,y,1,level]:[x,y,1,level,pick]);
   }
   const roadPatches=[];
   for(const [id,pixels] of roadMarks){let last;

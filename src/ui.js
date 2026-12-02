@@ -2,21 +2,38 @@ const payload=JSON.parse(document.getElementById('payload').textContent),scene=p
 const el=id=>document.getElementById(id), dataUri=(type,data)=>'data:'+type+';base64,'+data;
 const defaultCam={azimuth:45,elevation:32,...scene.camera},initial={camera:defaultCam,mode:'orbit',zoneMode:'function',zoom:1,pan:[0,0]};
 let view={...initial,...payload.view,camera:{...defaultCam,...payload.view?.camera}},kind=payload.kind??'',hidden=new Set(),query='',zoneFilter='',report,matched=[],visible=[],drag,filters={};
-const dims={category:'建筑类别',space:'空间构成',design:'主设计取向',designDetail:'主取向细分',secondary:'辅助设计取向',secondaryDetail:'辅助取向细分',influence:'影响元素',priority:'优先级',publicUse:'公共用途',landscape:'景观',verification:'核验'};
-function tags(p,k){
-  const c=p.classification;
-  const values=k==='secondary'?(c.secondary??[]).map(v=>v.value):k==='secondaryDetail'?(c.secondary??[]).map(v=>v.detail):
-    k==='influence'?(c.influences??[]).map(v=>v.value):k==='verification'?[p.gaps?.length?'待补':'已编制']:[c[k]??p[k]];
-  return values.filter(v=>v!=null).map(String);
+
+let inspected=null;
+const presetAxes={city:'城市特色',design:'设计补充'};
+function tags(p,axis){
+  if(['category','space','design'].includes(axis))return [p.classification[axis]].filter(Boolean);
+  return (p.designTags??[]).map(t=>t.ref);
 }
-for(const [k,label] of Object.entries(dims)){
-  const values=[...new Set(scene.parcels.flatMap(p=>tags(p,k)))].sort();if(!values.length)continue;
-  const l=document.createElement('label');l.textContent=label;const s=document.createElement('select');s.multiple=true;s.size=Math.min(4,values.length);s.dataset.axis=k;
-  for(const v of values)s.add(new Option(v,v));s.onchange=()=>{filters[k]=[...s.selectedOptions].map(o=>o.value);refresh();};l.append(s);el('axes').append(l);
+function groupButtons(parent,key,title,options){
+  const field=document.createElement('fieldset'),legend=document.createElement('legend'),chips=document.createElement('div');
+  field.className='filter-set';legend.textContent=title;chips.className='chips';field.append(legend,chips);
+  for(const {value,label,description} of options){
+    const b=document.createElement('button');b.type='button';b.dataset.axis=key;b.dataset.value=value;b.textContent=label;
+    b.setAttribute('aria-pressed','false');if(description)b.title=description;
+    b.onclick=()=>{const active=new Set(filters[key]??[]);active.has(value)?active.delete(value):active.add(value);filters[key]=[...active];refresh();};
+    chips.append(b);
+  }
+  parent.append(field);
 }
+for(const [key,title] of Object.entries({category:'建筑类别',space:'空间构成',design:'设计取向'})){
+  const values=[...new Set(scene.parcels.flatMap(p=>tags(p,key)))].sort();
+  groupButtons(el('axes'),key,title,values.map(value=>({value,label:value})));
+}
+const extras=document.createElement('details'),summary=document.createElement('summary');summary.textContent='设计取向补充项';extras.append(summary);el('axes').append(extras);
+for(const [axis,title] of Object.entries(presetAxes)){
+  const pack=scene.designPresets?.find(p=>p.kind===axis),sub=document.createElement('details'),head=document.createElement('summary');head.textContent=title;sub.append(head);extras.append(sub);
+  if(pack)groupButtons(sub,'preset-'+axis,pack.title,pack.terms.map(t=>({value:pack.id+'@'+pack.version+'/'+t.id,label:t.label,description:t.definition+' · '+t.guidance})));
+  else{const hint=document.createElement('small');hint.textContent='本图尚未接入'+title+'预制包';sub.append(hint);}
+}
+function syncChips(){for(const b of el('axes').querySelectorAll('button[data-axis]'))b.setAttribute('aria-pressed',!!filters[b.dataset.axis]?.includes(b.dataset.value));}
 function download(filename,data,type='application/json'){const a=document.createElement('a'),url=URL.createObjectURL(new Blob([data],{type}));a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 function state(){return {mapId:scene.mapId,revision:scene.revision,view:{...view,visible:visible.map(p=>p.id)},kind,query,filters,hidden:[...hidden],zoneFilter};}
-function select(id){view.selected=id;refresh();}
+function select(id){view.selected=id;inspected={id};refresh();}
 function section(){
   const ps=visible.filter(p=>p.rect);if(!ps.length){el('profile').textContent='无可见地块';return;}
   const k=el('axis').value==='EW'?0:1,t=1-k, lo=[0,1].map(n=>Math.min(...ps.map(p=>p.rect[n]))),hi=[0,1].map(n=>Math.max(...ps.map(p=>p.rect[n]+p.rect[n+2])));
@@ -29,39 +46,55 @@ function section(){
 }
 function informationFor(p){return [...(p.skillNotes??[]),...(payload.previewNotes??[]).filter(n=>n.parcelId===p.id)];}
 function noteText(n){return n.label+' · '+(typeof n.value==='object'?JSON.stringify(n.value):n.value)+(n.unit?' '+n.unit:'')+' — '+n.reason+'（'+n.source+'，'+n.skillId+' '+n.version+'）';}
-function classificationDetail(p){
-  const c=p.classification;
-  const line=(label,value)=>'<div><strong>'+esc(label)+'</strong> '+esc(value)+'</div>';
-  const relations=rows=>rows.map(v=>[v.value,v.detail].filter(Boolean).join(' › ')+'（'+v.part+'）').join('、');
-  return line('建筑类别',c.category)+line('空间构成',c.space)+line('主设计取向',[c.design,c.designDetail].filter(Boolean).join(' › '))+
-    (c.secondary?.length?line('辅助设计取向',relations(c.secondary)):'')+(c.influences?.length?line('影响元素',relations(c.influences)):'')+informationFor(p).map(n=>line('Skill 补充',noteText(n))).join('');
-}
 if(payload.board)mountClassification(payload.board,el('classReview'));
-if(scene.description){el('schematicNote').hidden=false;el('schematicNote').textContent=scene.description;}
-let lastReportKey='';
+const reportCache=new Map();
+function reportFor(k){
+  const key=JSON.stringify([view.visible,k==='functionalZones'&&view.zoneMode,k==='streetConnectivity'&&view.selected,k==='occlusion'&&[view.camera,view.roads,view.buildings,view.samplesPerUnit]]);
+  if(reportCache.get(k)?.key!==key)reportCache.set(k,{key,value:analyze(k,scene,{...view,pickable:k==='occlusion'})});
+  return reportCache.get(k).value;
+}
+function drawDetail(){
+  const container=el('detail');container.replaceChildren();container.hidden=true;if(!inspected)return;
+  const info=inspectHit(scene,inspected,kind,reportFor);if(!info)return;
+  container.hidden=false;
+  function line(tag,txt){const node=document.createElement(tag);node.textContent=txt;container.append(node);}
+  line('h2',info.title);line('p',info.definition);
+  for(const row of info.sections){line('h3',names[row.kind]);line('p',row.text);}
+  if(info.item?.classification){
+    for(const t of info.item.designTags??[]){
+      const pack=scene.designPresets?.find(p=>t.ref.startsWith(p.id+'@'+p.version+'/')),term=pack?.terms.find(v=>t.ref.endsWith('/'+v.id));
+      if(term)line('p',term.label+' · '+t.reason+'（'+t.source+'）');
+    }
+    for(const n of informationFor(info.item))line('p',noteText(n));
+  }
+}
 function refresh(){
   matched=scene.parcels.filter(p=>[p.id,p.no,p.name,...p.members.map(m=>m.name)].join(' ').toLowerCase().includes(query.toLowerCase())&&Object.entries(filters).every(([k,values])=>!values?.length||tags(p,k).some(v=>values.includes(v))));
   if(zoneFilter)matched=matched.filter(p=>zones([p],view.zoneMode).rows.some(r=>r.label===zoneFilter));
   visible=matched.filter(p=>!hidden.has(p.id));view.visible=visible.map(p=>p.id);
   if(!visible.some(p=>p.id===view.selected))view.selected=visible[0]?.id;
-  const reportKey=JSON.stringify([kind,view.visible,kind==='functionalZones'&&view.zoneMode,kind==='streetConnectivity'&&view.selected,kind==='occlusion'&&[view.camera,view.roads,view.buildings]]);
-  if(reportKey!==lastReportKey){report=kind?analyze(kind,scene,view):null;lastReportKey=reportKey;}
+  if(inspected?.pick&&inspected.key!==JSON.stringify([kind,view.visible,view.zoneMode,!!view.nearby,view.camera,view.roads,view.buildings,view.mode]))inspected=inspected.id?{id:inspected.id}:null;
+  syncChips();
+  if(inspected?.id&&scene.parcels.some(p=>p.id===inspected.id)&&!visible.some(p=>p.id===inspected.id))inspected=null;
+  report=kind?reportFor(kind):null;
+  el('analysisControls').hidden=!['functionalZones','streetConnectivity'].includes(kind);
+  el('zoneControl').hidden=kind!=='functionalZones';el('allZones').hidden=kind!=='functionalZones';
+  el('nearControl').hidden=kind!=='streetConnectivity';
   el('map').innerHTML=drawing(scene,view,report);
   el('plan').setAttribute('aria-pressed',view.mode==='plan');el('orbit').setAttribute('aria-pressed',view.mode!=='plan');
   el('az').value=view.camera.azimuth;el('el').value=view.camera.elevation;el('theme').value=kind;el('zone').value=view.zoneMode;
   for(const k of ['roads','buildings'])el(k).checked=view[k]!==false;el('labels').checked=!!view.labels;el('nearby').checked=!!view.nearby;
   el('count').textContent=visible.length+' / '+scene.parcels.length+' 地块可见';
   el('list').innerHTML=matched.map(p=>'<div class="row"><input type="checkbox" data-toggle="'+esc(p.id)+'" aria-label="显隐 '+esc(p.name)+'" '+(!hidden.has(p.id)?'checked':'')+'><button data-select="'+esc(p.id)+'" aria-current="'+(p.id===view.selected)+'">'+esc([p.no,p.name].filter(Boolean).join(' · '))+'</button></div>').join('');
-  const p=visible.find(p=>p.id===view.selected),rows=report?.rows.filter(r=>r.from===p?.id||r.to===p?.id||r.frontParcel===p?.id||r.backParcel===p?.id||r.parcels?.includes(p?.id)||(kind==='roofElevation'&&[r.from,r.to].some(i=>report.peaks[i]?.parcelId===p?.id)))??[];
-  el('detail').innerHTML=p?'<h2>'+esc(p.name)+'</h2><div>'+classificationDetail(p)+'</div><p>'+esc(p.use??'')+'</p><details open><summary>制作单 · '+p.members.length+' 构件</summary><pre>'+esc(JSON.stringify({...p,members:p.members.map(({rings,...m})=>m)},null,2))+'</pre></details>'+(report?'<details open><summary>本图关系</summary><pre>'+esc(JSON.stringify({gate:report.gates?.find(g=>g.parcelId===p.id),isolated:report.isolated?.includes(p.id),nearby:report.nearby,roof:report.peaks?.filter(r=>r.parcelId===p.id),rows,roads:report.roads?.filter(r=>r.frontParcel===p.id)},null,2))+'</pre></details>':''):'没有匹配地块';
+  drawDetail();
   if(el('cut').closest('details').open)section();
   document.dispatchEvent(new CustomEvent('map-view-updated',{detail:view.selected}));
 }
-el('title').textContent=scene.title??scene.mapId;el('units').textContent='XY '+scene.units.horizontal+' / Z '+scene.units.vertical;
+const heading=mapHeading(scene);el('title').textContent=document.title=heading.title;el('subtitle').textContent=heading.subtitle;el('units').textContent='水平 '+scene.units.horizontal+' / 高程 '+scene.units.vertical+' · 拖动旋转，Shift 拖动平移';
 el('model').href=dataUri('model/gltf-binary',payload.model);if(view.visible){const active=new Set(view.visible);hidden=new Set(scene.parcels.filter(p=>!active.has(p.id)).map(p=>p.id));}
 el('list').onclick=e=>{const b=e.target;if(b.dataset.select)select(b.dataset.select);if(b.dataset.toggle){b.checked?hidden.delete(b.dataset.toggle):hidden.add(b.dataset.toggle);refresh();}};
 for(const mode of ['plan','orbit'])el(mode).onclick=()=>{view.mode=mode;refresh();};
-el('search').oninput=e=>{query=e.target.value;refresh();};el('theme').onchange=e=>{kind=e.target.value;zoneFilter='';refresh();};
+el('search').oninput=e=>{query=e.target.value;refresh();};el('theme').onchange=e=>{kind=e.target.value;if(inspected?.pick)inspected=inspected.id?{id:inspected.id}:null;zoneFilter='';refresh();};
 el('zone').onchange=e=>{view.zoneMode=e.target.value;zoneFilter='';refresh();};el('allZones').onclick=()=>{zoneFilter='';refresh();};
 for(const id of ['labels','roads','buildings','nearby'])el(id).onchange=e=>{view[id]=e.target.checked;refresh();};
 for(const [id,k] of [['az','azimuth'],['el','elevation']])el(id).oninput=e=>{view.camera={...view.camera,[k]:+e.target.value};refresh();};
@@ -69,10 +102,10 @@ el('axis').onchange=el('cut').oninput=section;el('cut').closest('details').ontog
 for(const [id,ratio] of [['minus',.83],['plus',1.2]])el(id).onclick=()=>{view.zoom=Math.max(.15,Math.min(8,view.zoom*ratio));refresh();};
 el('reset').onclick=()=>{Object.assign(view,{camera:{...defaultCam},pan:[0,0],zoom:1});refresh();};
 el('hideAll').onclick=()=>{matched.forEach(p=>hidden.add(p.id));refresh();};el('showAll').onclick=()=>{matched.forEach(p=>hidden.delete(p.id));refresh();};
-el('clear').onclick=()=>{filters={};hidden.clear();zoneFilter='';query=el('search').value='';for(const o of el('axes').querySelectorAll('option'))o.selected=false;refresh();};
-const map=el('map');map.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY,target:e.target.closest('[data-id]')?.dataset.id,legend:e.target.closest('[data-legend]')?.dataset.legend};map.setPointerCapture(e.pointerId);};
+el('clear').onclick=()=>{filters={};hidden.clear();inspected=null;zoneFilter='';query=el('search').value='';refresh();};
+const map=el('map');map.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY,target:e.target.closest('[data-id]')?.dataset.id,member:e.target.closest('[data-member]')?.dataset.member,pick:e.target.closest('[data-pick]')?.dataset.pick,legend:e.target.closest('[data-legend]')?.dataset.legend};map.setPointerCapture(e.pointerId);};
 map.onpointerup=e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
-  if(Math.hypot(dx,dy)<4){if(kind==='functionalZones'&&drag.legend)zoneFilter=drag.legend;else if(drag.target)view.selected=drag.target;}
+  if(Math.hypot(dx,dy)<4){if(kind==='functionalZones'&&drag.legend)zoneFilter=drag.legend;else if(drag.target||drag.pick){inspected={id:drag.target,member:drag.member,pick:drag.pick,key:JSON.stringify([kind,view.visible,view.zoneMode,!!view.nearby,view.camera,view.roads,view.buildings,view.mode])};if(visible.some(p=>p.id===drag.target))view.selected=drag.target;}else inspected=null;}
   else if(view.mode==='plan'||e.shiftKey)view.pan=[view.pan[0]+dx*1040/map.clientWidth,view.pan[1]+dy*1040/map.clientWidth];
   else view.camera={azimuth:((view.camera.azimuth+dx*.5+540)%360)-180,elevation:Math.max(5,Math.min(85,view.camera.elevation-dy*.35))};
   drag=null;refresh();};
@@ -82,8 +115,8 @@ el('tasks').onclick=()=>download('inventory.json',JSON.stringify(payload.invento
 el('sources').onclick=()=>download('sources.json',JSON.stringify(scene.parcels.map(p=>({id:p.id,classification:p.classificationEvidence,facts:p.facts})),null,2));
 el('saveView').onclick=()=>download('view.json',JSON.stringify(state(),null,2));
 el('loadView').onchange=async e=>{try{const saved=JSON.parse(await e.target.files[0].text());if(saved.mapId!==scene.mapId||saved.revision!==scene.revision)throw Error('地图版本不匹配');
-    view={...initial,...saved.view};kind=saved.kind;query=el('search').value=saved.query??'';filters=saved.filters??{};hidden=new Set(saved.hidden??[]);zoneFilter=saved.zoneFilter??'';
-    for(const s of el('axes').querySelectorAll('select'))for(const o of s.options)o.selected=filters[s.dataset.axis]?.includes(o.value)??false;refresh();
+    inspected=null;view={...initial,...saved.view};kind=saved.kind;query=el('search').value=saved.query??'';filters=Object.fromEntries(Object.entries(saved.filters??{}).filter(([k,v])=>Array.isArray(v)&&['category','space','design','preset-city','preset-design'].includes(k)));hidden=new Set(saved.hidden??[]);zoneFilter=saved.zoneFilter??'';
+    refresh();
   }catch(err){alert(err.message);}};
 el('relations').onclick=()=>download('relations.json',JSON.stringify({state:state(),report},null,2));
 el('png').onclick=()=>{const svg=map.querySelector('svg'),im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;c.getContext('2d').drawImage(im,0,0);c.toBlob(b=>download((kind||'map')+'.png',b,'image/png'));URL.revokeObjectURL(im.src);};im.src=URL.createObjectURL(new Blob([svg.outerHTML],{type:'image/svg+xml'}));};

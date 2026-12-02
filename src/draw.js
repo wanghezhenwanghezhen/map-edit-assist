@@ -1,10 +1,11 @@
 import {faces,footprint,projector,visibleParcels,names} from './geometry.js';
+import {mapHeading} from './design-presets.js';
 export const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function color(value,fallback='#d1d9ce'){return /^#[0-9a-f]{6}$/i.test(value??'')?value:fallback;}
 const palette=['#246984','#b65433','#45806a','#9269a9','#a27119','#5777b0','#b3537a','#606c47','#527e87'];
-function themeColors(scene,kind,mode){
+function themeColors(scene,kind,mode,nearby){
   const labels=scene.parcels.map(p=>{const f=p.zone??p.use,s=p.classification?.design;
-    return kind==='streetConnectivity'?p.classification?.category:mode==='style'?s:mode==='combined'&&f&&s?f+' · '+s:f;});
+    return kind==='streetConnectivity'?(nearby?f:p.classification?.category):mode==='style'?s:mode==='combined'&&f&&s?f+' · '+s:f;});
   const keys=[...new Set(labels.filter(Boolean))].sort();
   const colors=new Map(keys.map((v,i)=>[v,i<palette.length?palette[i]:'hsl('+Math.round((i*137.508)%360)+' 43% 40%)']));
   return label=>colors.get(label)??'#52696c';
@@ -22,14 +23,14 @@ export function drawing(scene,view={},report=null) {
   const scale=Math.min(920/Math.max(bounds[2]-bounds[0],1),490/Math.max(bounds[3]-bounds[1],1))*(view.zoom??1);
   const screen=([x,y])=>[round((x-(bounds[0]+bounds[2])/2)*scale+width/2+(view.pan?.[0]??0)),round((y-(bounds[1]+bounds[3])/2)*scale+320+(view.pan?.[1]??0))];
   function points(f){return f.map(v=>screen(proj(v)).join(',')).join(' ');}
-  const zones=new Map(),impacted=new Map(),hotRoads=new Set(),colored=themeColors(scene,kind,view.zoneMode);
+  const zones=new Map(),impacted=new Map(),hotRoads=new Set(),colored=themeColors(scene,kind,view.zoneMode,view.nearby);
   if(kind==='functionalZones')for(const row of report.rows){for(const id of row.parcels)zones.set(id,row.label);legend.set(row.label,(legend.get(row.label)??0)+1);}
   if(kind==='occlusion'){for(const r of report.rows){impacted.set(r.backParcel,Math.max(impacted.get(r.backParcel)??0,r.fraction>=.9?75:15));impacted.set(r.frontParcel,Math.max(impacted.get(r.frontParcel)??0,15));}
     for(const r of report.roads){hotRoads.add(r.backParcel);if(!impacted.has(r.frontParcel))impacted.set(r.frontParcel,15);}}
   const base=[];
-  function polygon(id,f,fill,stroke='#819091',opacity=1,sw=.7){
+  function polygon(id,f,fill,stroke='#819091',opacity=1,sw=.7,member){
     if(f.length<3)return '';
-    return '<polygon data-id="'+esc(id)+'" points="'+points(f)+'" fill="'+fill+'" fill-opacity="'+opacity+'" stroke="'+stroke+'" stroke-width="'+sw+'" stroke-linejoin="round"/>';
+    return '<polygon data-id="'+esc(id)+'" '+(member?'data-member="'+esc(member)+'" ':'')+'points="'+points(f)+'" fill="'+fill+'" fill-opacity="'+opacity+'" stroke="'+stroke+'" stroke-width="'+sw+'" stroke-linejoin="round"/>';
   }
   for(const road of roads)base.push(polygon(road.id,footprint(road.rect),kind?'#d6d9d7':color(road.color,'#b8c4c2')));
   for(const p of [...(scene.sites??[]),...visible]){
@@ -47,29 +48,29 @@ export function drawing(scene,view={},report=null) {
         const side=face.some(v=>v[2]!==face[0][2]);
         let fill=kind?'#f7f8f5':color(m.color,m.role==='water'?'#97c6cc':m.role==='building'?'#faf9f2':color(p.color));
         if(side)fill=kind?'#c8ceca':m.role==='building'?'#c0c9bf':fill;
-        parts.push({depth,svg:polygon(p.id,face,fill,view.selected===p.id?'#28665e':'#9da8a0',1,.65)});
+        parts.push({depth,svg:polygon(p.id,face,fill,view.selected===p.id?'#28665e':'#9da8a0',1,.65,m.id)});
       }
     }
     if(!is3&&hit)parts.push({depth:1e10,svg:polygon(p.id,footprint(p.rect),hit===75?'#a7497e':'#c16b41','none',hit/100)});
   }
-  const path=(verts,stroke,sw=1,dash='')=>'<polyline points="'+points(verts)+'" fill="none" stroke="'+stroke+'" stroke-width="'+sw+'" stroke-dasharray="'+dash+'" stroke-linecap="round"/>';
+  const path=(verts,stroke,sw=1,dash='',pick='')=>'<polyline '+(pick?'data-pick="'+esc(pick)+'" ':'')+'points="'+points(verts)+'" fill="none" stroke="'+stroke+'" stroke-width="'+sw+'" stroke-dasharray="'+dash+'" stroke-linecap="round"/>';
   if(kind==='roofElevation'){
     const v=i=>{const p=report.peaks[i];return [p.x,p.y,p.z];};
-    for(const [a,b] of report.edges)lines.push(path([v(a),v(b)],'#859ca1',.8,'3 4'));
-    for(const e of report.rows){lines.push(path([v(e.from),v(e.to)],'#28746c',1.7));if(e.rise>0){
+    for(const [a,b] of report.edges)lines.push(path([v(a),v(b)],'#859ca1',.8,'3 4','mesh:'+a+','+b));
+    for(const e of report.rows){lines.push(path([v(e.from),v(e.to)],'#28746c',1.7,'','rise:'+e.from+','+e.to));if(e.rise>0){
       const a=screen(proj(v(e.from))),b=screen(proj(v(e.to))),angle=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;
-      lines.push('<path d="M-5,-2 L0,0 L-5,2" fill="none" stroke="#28746c" transform="translate('+b.join(' ')+') rotate('+angle+')"/>');}}
+      lines.push('<path pointer-events="none" d="M-5,-2 L0,0 L-5,2" fill="none" stroke="#28746c" transform="translate('+b.join(' ')+') rotate('+angle+')"/>');}}
     const ids=new Set(report.visible);
-    for(const [i,p] of report.peaks.entries())if(ids.has(p.parcelId)){const [x,y]=screen(proj(v(i)));lines.push('<circle data-id="'+esc(p.parcelId)+'" cx="'+x+'" cy="'+y+'" r="2.9" fill="#277067"/>');}
+    for(const [i,p] of report.peaks.entries())if(ids.has(p.parcelId)){const [x,y]=screen(proj(v(i)));lines.push('<circle data-pick="peak:'+i+'" data-id="'+esc(p.parcelId)+'" cx="'+x+'" cy="'+y+'" r="2.9" fill="#277067"/>');}
   }
   if(kind==='streetConnectivity'){
-    for(const e of view.nearby?report.nearby:report.rows){const label=e.category??'Route';legend.set(label,'');lines.push(path(e.path.map(p=>[...p,.02]),colored(label),2.6,'5 3'));}
-    for(const g of report.gates){const [x,y]=screen(proj([...g.point,.03]));lines.push('<circle data-id="'+esc(g.parcelId)+'" cx="'+x+'" cy="'+y+'" r="2.8" fill="#294746"/>');}
+    for(const e of view.nearby?report.nearby:report.rows){const label=(view.nearby?e.function:e.category)??'Route';legend.set(label,'');lines.push(path(e.path.map(p=>[...p,.02]),colored(label),2.6,'5 3','route:'+JSON.stringify([e.from,e.to])));}
+    for(const g of report.gates){const [x,y]=screen(proj([...g.point,.03]));lines.push('<circle data-pick="gate" data-id="'+esc(g.parcelId)+'" cx="'+x+'" cy="'+y+'" r="2.8" fill="#294746"/>');}
   }
   if(kind==='occlusion'){
     if(is3){const {origin,rate}=report.sampling;
-      for(const [x,y,w,level] of report.patches){const [sx,sy]=screen([origin[0]+x/rate,origin[1]+y/rate]);
-        lines.push('<rect pointer-events="none" x="'+sx+'" y="'+sy+'" width="'+round(w*scale/rate+.05)+'" height="'+round(scale/rate+.05)+'" fill="'+(level===75?'#963b72':'#ce663f')+'" opacity="'+level/100+'"/>');}}
+      for(const [x,y,w,level,pick] of report.patches){const [sx,sy]=screen([origin[0]+x/rate,origin[1]+y/rate]);
+        lines.push('<rect '+(pick?'data-pick="cover:'+esc(pick)+'"':'pointer-events="none"')+' x="'+sx+'" y="'+sy+'" width="'+round(w*scale/rate+.05)+'" height="'+round(scale/rate+.05)+'" fill="'+(level===75?'#963b72':'#ce663f')+'" opacity="'+level/100+'"/>');}}
     else {
       const {origin,rate}=report.sampling,a=(cam.azimuth??45)*Math.PI/180,e=(cam.elevation??32)*Math.PI/180;
       function onGround(x,y){const u=origin[0]+x/rate,v=(origin[1]+y/rate)/Math.sin(e);
@@ -86,7 +87,8 @@ export function drawing(scene,view={},report=null) {
   const leg=legends.map(([co,l],i)=>{const x=34+(i%4)*247,y=616+Math.floor(i/4)*20;
     return '<g data-legend="'+esc([...legend.keys()][i]??'')+'"><rect x="'+x+'" y="'+(y-8)+'" width="11" height="8" fill="'+co+'"/><text x="'+(x+17)+'" y="'+y+'" font-size="12">'+esc(l)+'</text></g>';}).join('');
   const h=Math.max(height,650+Math.ceil(legends.length/4)*20);
-  const header='<text x="32" y="37" font-size="24" font-weight="600">'+esc(kind?names[kind]:scene.title??scene.mapId)+'</text><text x="32" y="59" font-size="13">'+esc(scene.mapId)+' · '+esc(scene.revision)+' · '+visible.length+' 地块 · XY '+esc(scene.units.horizontal)+' / Z '+esc(scene.units.vertical)+'</text>';
+  const heading=mapHeading(scene);
+  const header='<g class="'+(kind?'analysis-caption':'map-caption')+'"><text x="32" y="37" font-size="24" font-weight="600">'+esc(kind?names[kind]:heading.title)+'</text><text x="32" y="59" font-size="13">'+esc(heading.subtitle)+'</text></g>';
   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+width+' '+h+'" width="'+width+'" height="'+h+'" role="img" aria-label="'+esc(names[kind]??scene.mapId)+'"><style>text{font-family:Arial,Microsoft YaHei,sans-serif;fill:#26413e}.lbl{font-size:11px;text-anchor:middle;paint-order:stroke;stroke:#fff;stroke-width:2px}</style><rect width="100%" height="100%" fill="#f6f6ef"/>'+header+'<g>'+base.join('')+parts.sort((a,b)=>a.depth-b.depth).map(p=>p.svg).join('')+lines.join('')+'</g><path d="M32 590H1008" stroke="#bfc9c1"/>'+leg+'</svg>';
 }
 

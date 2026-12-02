@@ -14,6 +14,10 @@ Use the installed map-edit-assist CLI or its stdio tools. Read the package READM
 5. For a correction, edit the input and advance its revision. Pass expectedRevision when updating the same job. Reuse the same scope; a separately scoped run needs its own job. Select analysis kinds and use a saved view for reproducible comparisons.
 6. Export to a fresh directory. Check manifest hashes, current revision, computedRevision, review history, camera and units. Return paths and actual checks.
 
+## City and design vocabularies
+
+Use `attach_presets` with a versioned snapshot to add one reviewed city pack and one design-history pack. Keep evidence for each parcel assignment separate from the source defining the term. Follow `docs/DESIGN-PRESETS.md` for pack and member identities, research and review.
+
 ## Working inside a host editor
 
 Start with the platform's current map or candidate snapshot. For candidate intake, keep selection and placement separate. Preserve objects in study or trial for the data team. Pass selected and placed objects with valid bounds into map production through `assemble`. See `docs/PLATFORM.md` for the sample and handoff.
