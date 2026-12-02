@@ -14,6 +14,12 @@ Use the installed map-edit-assist CLI or its stdio tools. Read the package READM
 5. For a correction, edit the input and advance its revision. Pass expectedRevision when updating the same job. Reuse the same scope; a separately scoped run needs its own job. Select analysis kinds and use a saved view for reproducible comparisons.
 6. Export to a fresh directory. Check manifest hashes, current revision, computedRevision, review history, camera and units. Return paths and actual checks.
 
+## Working inside a host editor
+
+Start with the platform's current map or candidate snapshot. For candidate intake, keep selection and placement separate. Preserve objects in study or trial for the data team. Pass selected and placed objects with valid bounds into map production through `assemble`. See `docs/PLATFORM.md` for the sample and handoff.
+
+For stage-specific additions call `platform_skill` with action `describe`. Register an approved manifest in the host snapshot, request scoped `context`, let the host run the registered Skill, then submit its bound evidence with action `propose`. Give the draft to the host editor for acceptance and atomic compare-and-save. When the snapshot changes, get a fresh context. Return per-instance reasons, sources, actor, version and receipt. Use a new revision to disable a Skill and recompute affected artifacts.
+
 ## Batch intake and frontend delivery
 
 When building one map from several inventories, run `assemble` before `run`. Supply a project identity, revision and declared units, one or more inventory files, and the same-revision layout and optional scene. Inspect the assembly receipt for source digests, duplicates, plan-only objects, unmatched rows and unplaced buildings. Keep bounds in the declared world coordinate frame. Use schematic grid placement only when the caller wants an illustrative map. A draft intake plan can be requested before any classification or stage approval.

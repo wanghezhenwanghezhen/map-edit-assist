@@ -2,8 +2,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import {validate,need} from './model.js';
-import {sha} from './files.js';
+import {sha,stable} from './files.js';
 import {intakePlan} from './intake-plan.js';
+import {candidateState,candidateSchema,skillRegistry} from './platform-skills.js';
 
 const numeric=Number.isFinite;
 function read(file){
@@ -163,31 +164,51 @@ export function assemble(opt){
   const curves=[project.units?.heightCurve,...docs.map(d=>d.heightCurve??d.units?.heightCurve),scene?.profileCurveMtoU].filter(Boolean);
   need(new Set(curves.map(c=>JSON.stringify(c))).size<=1,'Conflicting metre-to-game height curves');
   const list=docs.flatMap((d,i)=>{const values=inventoryRows(d);need(Array.isArray(values),'Expected inventory rows');return values.map(v=>relocateProviders(v,paths[i],opt.out));});
+  const candidateMode=docs.some(d=>d.schema===candidateSchema)||list.some(r=>r.selection!==undefined);
+  for(const d of docs.filter(d=>d.schema===candidateSchema)){
+    need(d.mapId===project.mapId&&typeof d.revision==='string'&&d.revision.trim(),'Candidate list must identify its map and source revision');
+    d.rows.forEach(candidateState);
+  }
+  const registered=project.informationSkills??docs.flatMap(d=>d.informationSkills??[]);
+  const definitions=new Map();
+  for(const s of registered){need(!definitions.has(s.id)||stable(definitions.get(s.id))===stable(s),'Conflicting Skill manifests: '+s.id);definitions.set(s.id,s);}
+  const registry=skillRegistry([...definitions.values()]);
   const rows=index(list,'inventory'),lots=index(layout.lots,'plan'),objects=index(scene?.objects??[],'scene');
   const aliases=new Map();
   for(const lot of lots.values())if(lot.sourceParcel&&lot.sourceParcel!==lot.id){
     aliases.set(lot.sourceParcel,aliases.has(lot.sourceParcel)?null:lot);
   }
-  const used=new Set(),parcels=[],skippedDeleted=[];
+  const used=new Set(),parcels=[],skippedDeleted=[],held=[];
   for(const p of rows.values()){
     if(layout.deleted?.has(p.id)){skippedDeleted.push(p.id);continue;}
     if(!lots.has(p.id)&&aliases.get(p.id)===null)throw Error('Ambiguous sourceParcel '+p.id+'; provide current instance IDs');
     const lot=lots.get(p.id)??aliases.get(p.id),id=lot?.id??p.id;
     need(!used.has(id),'Duplicate current parcel mapping: '+id);used.add(id);
+    if(p.selection!==undefined){
+      const status=candidateState(p);
+      const rect=lot?.rect??p.rect;
+      const hasBounds=Array.isArray(rect)&&rect.length===4&&rect.every(numeric)&&rect[2]>0&&rect[3]>0;
+      if(status!=='selected'||p.selection.placement!=='placed'||!hasBounds||p.placement==='schematic-grid'){
+        held.push({id:p.id,instanceId:id,name:p.name,status,placement:p.selection.placement??'unplaced',reason:p.selection.reason??''});continue;
+      }
+    }
     const object=objects.get(id)??objects.get(p.id);
     parcels.push(copyUnit(p,lot,object,scene,layout.flat));
   }
   const missing=[...lots.values()].filter(l=>!used.has(l.id));
-  for(const l of missing)parcels.push(copyUnit({id:l.id,name:l.name??l.id},l,objects.get(l.id),scene));
+  if(!candidateMode)for(const l of missing)parcels.push(copyUnit({id:l.id,name:l.name??l.id},l,objects.get(l.id),scene));
+  const selection=candidateMode?{included:parcels.map(p=>p.id),held,planOnly:missing.map(l=>l.id),sourceRevisions:docs.filter(d=>d.schema===candidateSchema).map(d=>d.revision)}:undefined;
+  if(candidateMode&&!parcels.length)return {state:'awaiting_selection',mapId:project.mapId,revision:project.revision,out:null,parcels:0,selection};
   function surfaces(items,kind){
     return items.map(i=>{const obj=objects.get(i.id);return {id:i.id,name:i.name,rect:sameRect(i.rect,obj?.rect,i.id),color:i.color??scene?.palette?.[obj?.kind],members:obj?.parts?fromParts(obj,scene,kind):i.members??[]};});
   }
   const roads=surfaces(plan?layout.roads:project.roads??docs.flatMap(d=>d.roads??[]),'road'),sites=surfaces(plan?layout.sites:project.sites??docs.flatMap(d=>d.sites??[]),'site');
   const mapped=new Set([...(layout.deleted??[]),...parcels.map(p=>p.id),...parcels.map(p=>p.sourceParcelId),...roads.map(p=>p.id),...sites.map(p=>p.id)]);
+  if(candidateMode){for(const row of held)mapped.add(row.id);for(const id of lots.keys())mapped.add(id);}
   const orphan=[...objects.keys()].filter(id=>!mapped.has(id));need(!orphan.length,'Scene objects without a plan or inventory ID: '+orphan.slice(0,5).join(', '));
   placeMissing(parcels,roads,sites,policy);
   const schematic=parcels.filter(p=>p.placement==='schematic-grid').map(p=>p.id).sort();
-  const map=validate({...project,units:{...project.units,heightCurve:curves[0]},
+  const map=validate({...project,...(registered.length||project.informationSkills?{informationSkills:registry}:{}),units:{...project.units,heightCurve:curves[0]},
     sourcePlanHash:layout.flat&&/^[a-f0-9]{64}$/i.test(plan?.value?.hash??'')?plan.value.hash:layout.catalog?layout.sourceHash:plan?.digest??[...pins][0],
     sourceDigests:{inventories:batches.map(b=>b.digest),plan:plan?.digest,scene:sceneFile?.digest,layoutBaseline:layout.sourceHash},
     description:[project.description,schematic.length?'自动排布的 '+schematic.length+' 个地块采用示意位置。':''].filter(Boolean).join(' '),
@@ -196,7 +217,7 @@ export function assemble(opt){
   need(![opt.project,...paths,opt.plan,opt.scene].filter(Boolean).some(p=>[out,draft].includes(path.resolve(p)))&&out!==draft,'Choose separate output files');
   const bytes=JSON.stringify(map,null,2)+'\n';persist(out,bytes);
   if(draft)persist(draft,intakePlan(map));
-  return {mapId:map.mapId,revision:map.revision,out,draft,sha256:sha(bytes),sources:map.sourceDigests,
+  return {mapId:map.mapId,revision:map.revision,out,draft,sha256:sha(bytes),sources:map.sourceDigests,selection,
     parcels:parcels.length,members:parcels.reduce((n,p)=>n+p.members.length,0),roads:roads.length,sites:sites.length,planOnly:missing.map(p=>p.id),
     inventoryOnly:plan?[...rows.keys()].filter(id=>!layout.deleted?.has(id)&&!lots.has(id)&&!aliases.has(id)):[],skippedDeleted,unplaced:parcels.filter(p=>!p.rect).map(p=>p.id),schematic};
 }

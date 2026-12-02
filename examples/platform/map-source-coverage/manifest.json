@@ -1,0 +1,17 @@
+{
+  "id": "map-source-coverage",
+  "title": "三轴来源覆盖",
+  "version": "1.0.0",
+  "stage": "selection",
+  "reads": [
+    "classification"
+  ],
+  "fields": [
+    {
+      "key": "citedAxes",
+      "label": "有来源记录的分类项数",
+      "type": "number",
+      "unit": "项"
+    }
+  ]
+}

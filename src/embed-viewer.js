@@ -17,6 +17,7 @@ if(parent!==window&&/^https?:$/.test(location.protocol)){
     pick.value=p?.id??'';pick.onchange=()=>locate(pick.value);
     if(!p)return;
     line('h3',p.name);
+    if(active==='atlas'||active==='evidence')for(const note of informationFor(p))line('p',noteText(note));
     if(active==='rules'){
       for(const [key,title] of Object.entries({category:'建筑类别',space:'空间构成',design:'设计取向'}))line('p',title+' · '+p.classification[key]+'　'+(p.classificationEvidence?.axes[key]?.reason??''));
       line('button','查看分类与审核依据').onclick=()=>el('classReview').click();

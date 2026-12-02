@@ -27,12 +27,14 @@ function section(){
   const peak=Math.max(1,...scene.parcels.flatMap(p=>p.members.flatMap(m=>m.rings.flat().map(v=>v[2]))));
   el('profile').innerHTML='<svg viewBox="0 0 900 76" class="section-chart">'+poly.map(s=>'<line stroke="#47796a" x1="'+((s[0][0]-lo[k])*890/(hi[k]-lo[k]))+'" x2="'+((s[1][0]-lo[k])*890/(hi[k]-lo[k]))+'" y1="'+(70-s[0][1]*65/peak)+'" y2="'+(70-s[1][1]*65/peak)+'"/>').join('')+'</svg><small>'+el('axis').value+' · '+at.toFixed(2)+' '+esc(scene.units.horizontal)+' · 纵轴 0–'+peak+' '+esc(scene.units.vertical)+'</small>';
 }
+function informationFor(p){return [...(p.skillNotes??[]),...(payload.previewNotes??[]).filter(n=>n.parcelId===p.id)];}
+function noteText(n){return n.label+' · '+(typeof n.value==='object'?JSON.stringify(n.value):n.value)+(n.unit?' '+n.unit:'')+' — '+n.reason+'（'+n.source+'，'+n.skillId+' '+n.version+'）';}
 function classificationDetail(p){
   const c=p.classification;
   const line=(label,value)=>'<div><strong>'+esc(label)+'</strong> '+esc(value)+'</div>';
   const relations=rows=>rows.map(v=>[v.value,v.detail].filter(Boolean).join(' › ')+'（'+v.part+'）').join('、');
   return line('建筑类别',c.category)+line('空间构成',c.space)+line('主设计取向',[c.design,c.designDetail].filter(Boolean).join(' › '))+
-    (c.secondary?.length?line('辅助设计取向',relations(c.secondary)):'')+(c.influences?.length?line('影响元素',relations(c.influences)):'');
+    (c.secondary?.length?line('辅助设计取向',relations(c.secondary)):'')+(c.influences?.length?line('影响元素',relations(c.influences)):'')+informationFor(p).map(n=>line('Skill 补充',noteText(n))).join('');
 }
 if(payload.board)mountClassification(payload.board,el('classReview'));
 if(scene.description){el('schematicNote').hidden=false;el('schematicNote').textContent=scene.description;}

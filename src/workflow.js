@@ -11,6 +11,7 @@ import {evidence} from './evidence.js';
 import {prepareBoard,batch,boardSummary} from './classification-job.js';
 import {reviewPage} from './classification-page.js';
 import {webDelivery} from './web-delivery.js';
+import {notesThrough} from './platform-skills.js';
 const sign=x=>sha(stable(x)),time=()=>new Date().toISOString(),json=x=>Buffer.from(JSON.stringify(x));
 const sourceDir=new URL('./',import.meta.url);
 const buildHash=sign(fs.readdirSync(sourceDir).sort().map(name=>[name,sha(fs.readFileSync(new URL(name,sourceDir)))]));
@@ -94,7 +95,9 @@ export async function run(opt){
     if(end>=1&&input.parcels.some(p=>p.providers?.length))s.providerCache={inputHash,online:!!opt.online,result};
     s.resumeRequest={input:path.resolve(opt.input),job:path.resolve(opt.job),mode:opt.mode,until:opt.resumeUntil??opt.until,
       parcels:opt.parcels,analyses:opt.analyses,online:opt.online,view:opt.view};
-    prepareBoard(s,input);
+    const registry=input.informationSkills??[];
+    const annotations=(p,stage)=>notesThrough(p,registry,stage);
+    prepareBoard(s,input,new Map(input.parcels.map(p=>[p.id,annotations(p,'classify')])));
     const board=batch(s),findings=new Map(board.rows.map(r=>[r.id,r]));s.boardState=board.state;
     const context=new Map(input.parcels.map(p=>[p.id,{}]));
     let scene,model;
@@ -104,7 +107,8 @@ export async function run(opt){
         const producers=[
           ()=>classify(p,input.profile,findings.get(p.id)),()=>research(p,c.classify,result.result[p.id]??[]),
           ()=>inventory(p,c.classify,c.research),()=>mass(c.inventory,input.units)];
-        const value=producers[index]();
+        const value=producers[index](),notes=annotations(p,stage);
+        if(notes.length)value.skillNotes=notes;
         const holds=stage==='classify'&&findings.get(p.id).pending.length?['classification evidence pending']:stage==='research'?[...(value.conflicts.length?['conflicting confirmed facts']:[]),...value.requiresHuman]:[];
         const r=record(s,store,stage,p.id,[value,index>0?c.last.artifactHash:null,stage==='massing'?input.units:null],modeFor(input,stage,opt),()=>({
           value,gaps:value.gaps??[],holds,checks:[stage==='classify'?'unique parcel ID and three classification axes':stage==='research'?'source status, scope and conflict check':stage==='inventory'?'members, roles, facts and missing dimensions recorded':'finite geometry, declared axes and roles checked']}));
@@ -122,8 +126,9 @@ export async function run(opt){
     if(end>=4){
       const refs=s.extras.massing,taskRef=s.extras.inventory[0];
       const previewView=selectView(input,{},ids);
-      const preview=record(s,store,'preview',null,[refs.map(v=>v.sha256),taskRef.sha256,previewView],modeFor(input,'preview',opt),()=>({
-        files:[['view.json',json(previewView)],['preview.html',Buffer.from(html(scene,model,previewView,[...context.values()].map(c=>c.inventory),board,refs.find(f=>f.name==='scene.json').sha256))],['camera.png',png(drawing(scene,previewView))]],
+      const previewNotes=input.parcels.flatMap(p=>annotations(p,'preview').filter(n=>n.stage==='preview').map(n=>({parcelId:p.id,...n})));
+      const preview=record(s,store,'preview',null,[refs.map(v=>v.sha256),taskRef.sha256,previewView,previewNotes],modeFor(input,'preview',opt),()=>({
+        files:[['view.json',json(previewNotes.length?{...previewView,skillNotes:previewNotes}:previewView)],['preview.html',Buffer.from(html(scene,model,previewView,[...context.values()].map(c=>c.inventory),board,refs.find(f=>f.name==='scene.json').sha256,previewNotes))],['camera.png',png(drawing(scene,previewView))]],
         checks:['offline HTML, glTF model and same-scene camera image generated'],gaps:scene.parcels.filter(p=>!p.rect).map(p=>p.id+': rect')}));
       if(!accepted(preview)){store.save(s);return summary(s);}
     }
@@ -140,13 +145,14 @@ export async function run(opt){
         // Each diagram includes the drawn base model and camera, even when its relation table uses fewer fields.
         const {zoneMode,nearby,samplesPerUnit,...sharedView}=view;
         const scopedView={...sharedView,...(kind==='functionalZones'?{zoneMode}:{}),...(kind==='streetConnectivity'?{nearby}:{}),...(kind==='occlusion'?{samplesPerUnit}:{})};
-        const stamp=[core,scene.units,scopedView,scene.parcels.map(p=>[p.id,p.rect,p.color,p.members.map(m=>[m.color,m.rings])]),scene.roads,scene.sites];
+        const analysisNotes=input.parcels.filter(p=>active.has(p.id)).flatMap(p=>annotations(p,'analyze').map(n=>({parcelId:p.id,...n})));
+        const stamp=[core,scene.units,scopedView,scene.parcels.map(p=>[p.id,p.rect,p.color,p.members.map(m=>[m.color,m.rings])]),scene.roads,scene.sites,analysisNotes];
         if(!analyses.includes(kind)){
           const sig=sign([VERSION,buildHash,s.profileVersion,s.profileHash,stage,null,stamp]);if(s.cache[sig])s.active[slot]=s.cache[sig];continue;
         }
         record(s,store,stage,null,stamp,modeFor(input,stage,opt),()=>{
           const {report,image,checks}=maps(kind,scene,scopedView);
-          return {value:{...report,view:scopedView,mapId:scene.mapId,revision:scene.revision,profileVersion:s.profileVersion,toolVersion:VERSION},files:[[kind+'.png',image]],
+          return {value:{...report,...(analysisNotes.length?{skillNotes:analysisNotes}:{}),view:scopedView,mapId:scene.mapId,revision:scene.revision,profileVersion:s.profileVersion,toolVersion:VERSION},files:[[kind+'.png',image]],
             gaps:report.gaps,checks:[...checks,'rendered PNG and structured relations from one scene',report.rows.length+' relations']};
         });
       }

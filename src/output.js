@@ -6,9 +6,9 @@ import {checkDiagram} from './checks.js';
 import {classCSS,classClient} from './classification-page.js';
 const source=name=>fs.readFileSync(new URL(name,import.meta.url),'utf8');
 export const png=svg=>Buffer.from(new Resvg(svg,{font:{loadSystemFonts:true,defaultFontFamily:'Arial'}}).render().asPng());
-export function html(scene,model,view,inventory,board,sceneHash){
+export function html(scene,model,view,inventory,board,sceneHash,previewNotes=[]){
   const code=['geometry.js','draw.js','ui.js'].map(name=>source(name).replace(/^import .*?;\s*$/gm,'').replace(/^export /gm,'')).join('\n');
-  const data=JSON.stringify({scene,model:model.toString('base64'),view,inventory,board,sceneHash}).replace(/</g,'\\u003c');
+  const data=JSON.stringify({scene,model:model.toString('base64'),view,inventory,board,sceneHash,previewNotes}).replace(/</g,'\\u003c');
   return source('view.html').replace('</style>',()=>classCSS()+'</style>').replace('PAYLOAD_SLOT',()=>data).replace('CODE_SLOT',()=>classClient()+'\n'+code+'\n'+source('embed-viewer.js'));
 }
 export function maps(kind,scene,view){

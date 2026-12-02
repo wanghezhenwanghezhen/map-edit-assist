@@ -4,11 +4,11 @@ import {sha,stable,withJob} from './files.js';
 import {need} from './model.js';
 const hash=v=>sha(stable(v));
 const text=v=>typeof v==='string'&&v.trim().length>0;
-export function prepareBoard(s,input) {
+export function prepareBoard(s,input,notes=new Map()) {
   const old=new Map((s.board?.items??[]).map(i=>[i.id,i]));
   const items=input.parcels.map(p=>{
     const row={id:p.id,name:p.name,subject:p.realWorldSubject??p.name,
-      context:{location:p.location??input.location,use:p.use,planningAction:p.planningAction,facts:p.facts??[]},
+      context:{location:p.location??input.location,use:p.use,planningAction:p.planningAction,facts:p.facts??[],...(notes.get(p.id)?.length?{skillNotes:notes.get(p.id)}:{})},
       hints:hints(p,input.profile),vocabulary:input.profile?.vocabulary??{},study:p.classificationStudy??null};
     const signature=hash([row,input.profileVersion]);
     const searches=row.study?.searches;

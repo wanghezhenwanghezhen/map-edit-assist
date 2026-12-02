@@ -1,0 +1,42 @@
+{
+  "schema": "map-edit-assist.platform/1",
+  "id": "map-edit-assist",
+  "version": "1.3.0",
+  "transport": {
+    "protocol": "stdio-mcp",
+    "command": "map-edit-assist-mcp",
+    "tool": "platform_skill",
+    "actions": [
+      "describe",
+      "context",
+      "propose"
+    ]
+  },
+  "registration": "informationSkills[]",
+  "context": "map-edit-assist.skill-context/1",
+  "result": "map-edit-assist.skill-result/1",
+  "hooks": [
+    "selection",
+    "layout",
+    "classify",
+    "research",
+    "inventory",
+    "massing",
+    "preview",
+    "analyze"
+  ],
+  "reads": [
+    "selection",
+    "placement",
+    "classification",
+    "facts",
+    "members",
+    "skillNotes"
+  ],
+  "writes": [
+    "skillNotes",
+    "skillReceipts"
+  ],
+  "commit": "host compare-and-save",
+  "documentation": "docs/PLATFORM.md"
+}
