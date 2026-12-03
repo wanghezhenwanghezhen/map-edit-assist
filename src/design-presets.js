@@ -2,23 +2,62 @@ const textValue=v=>typeof v==='string'&&v.trim().length>0;
 const identifier=v=>textValue(v)&&/^[a-z][a-z0-9-]*$/.test(v);
 function requireValue(condition,message){if(!condition)throw Error(message);}
 function distinct(list,key){return new Set(list.map(v=>v?.[key])).size===list.length;}
+export const CITY_CATALOG_SCHEMA='urban-form-keywords/city/5';
+export const PREVIOUS_CITY_SCHEMA='urban-form-keywords/city/4';
+export const DESIGN_LABELS=Object.freeze(["容积率高","容积率低","退台式","悬挑式","围合式","穿插式","扭转式","流线型","覆土式","架空式","下沉式","廊桥式","向心式","鱼骨式","点式","硬质景观","软质景观","岛链式","台地式","几何式","下凹式","曲折式","空中步道","口袋公园","滨水空间","TOD社区","综合体","立体绿化","过渡空间","构筑物","微地形塑造"]);
+export const CITY_PRESET_GROUPS=Object.freeze(['历史建筑','折衷／改造建筑','现代建筑','景观','功能建筑']);
+const commonHistoricalDirections=new Set(['地方营造体系','传统建筑类型','遗址']);
 export function validateDesignPacks(packs=[],meta={},parcels=[]){
   requireValue(Array.isArray(packs)&&distinct(packs,'id')&&distinct(packs,'kind'),'Use at most one city and one design pack per map');
   const terms=new Set();
+  const floorAreaRatios=new Set();
   for(const p of packs){
     requireValue(identifier(p.id)&&textValue(p.version)&&textValue(p.title)&&['design','city'].includes(p.kind),'Invalid design preset identity');
     requireValue(p.kind!=='city'||(textValue(p.city)&&p.city===meta.city),'City preset must match mapMeta.city');
-    requireValue(Array.isArray(p.sources)&&p.sources.length&&distinct(p.sources,'id')&&p.sources.every(s=>textValue(s.id)&&textValue(s.title)&&/^https?:\/\//.test(s.url)),'Invalid preset sources');
+    const grouped=p.kind==='city'&&[CITY_CATALOG_SCHEMA,PREVIOUS_CITY_SCHEMA].includes(p.provenance?.schema);
+    const sharedDesign=p.kind==='design'&&p.id==='design-supplement'&&p.version==='1.0.0';
+    requireValue(Array.isArray(p.sources)&&(grouped||sharedDesign||p.sources.length)&&distinct(p.sources,'id')&&p.sources.every(s=>textValue(s.id)&&textValue(s.title)&&/^https?:\/\//.test(s.url)),'Invalid preset sources');
     const sources=new Set(p.sources.map(s=>s.id));
-    requireValue(Array.isArray(p.terms)&&p.terms.length===20&&distinct(p.terms,'id')&&distinct(p.terms,'label'),'Each preset needs 20 distinct terms');
+    if(grouped){
+      const origin=p.provenance;
+      requireValue(origin.version===p.version&&origin.city===p.city&&/^[0-9a-f]{64}$/.test(origin.rulesSha256)&&/^[0-9a-f]{64}$/.test(origin.recordSha256),'Invalid city preset provenance');
+      requireValue(Array.isArray(p.terms)&&p.terms.length===20&&distinct(p.terms,'id')&&distinct(p.terms,'label')&&p.terms.every(t=>CITY_PRESET_GROUPS.includes(t.group)),'Expected 20 distinct grouped city terms');
+      requireValue(new Set(p.terms.map(t=>t.group)).size===CITY_PRESET_GROUPS.length,'City preset must include all five groups');
+      const references=p.cityReferences??[];
+      requireValue(Array.isArray(references)&&distinct(references,'id')&&references.every(r=>
+        textValue(r?.id)&&Array.isArray(r.sourceIds)&&r.sourceIds.every(id=>sources.has(id))),'Invalid city reference or source');
+      const referenceIds=new Set(references.map(r=>r.id));
+      for(const term of p.terms){
+        for(const ids of [term.referenceIds,term.evidenceIds]){
+          requireValue(ids===undefined||(Array.isArray(ids)&&ids.every(id=>referenceIds.has(id))),'Unknown city reference on '+term.id);
+        }
+        if(term.orientations!==undefined)requireValue(Array.isArray(term.orientations)&&term.orientations.every(v=>CITY_PRESET_GROUPS.includes(v)),'Invalid term orientations: '+term.id);
+      }
+    }else if(sharedDesign){
+      requireValue(Array.isArray(p.terms)&&p.terms.length===DESIGN_LABELS.length&&distinct(p.terms,'id')&&
+        p.terms.every((term,index)=>term.label===DESIGN_LABELS[index]),'Expected the 31 shared design terms in published order');
+    }else{
+      requireValue(Array.isArray(p.terms)&&p.terms.length===20&&distinct(p.terms,'id')&&distinct(p.terms,'label'),'City and legacy presets need 20 distinct terms');
+    }
     for(const t of p.terms){
-      requireValue(identifier(t.id)&&[t.label,t.definition,t.guidance].every(textValue)&&Array.isArray(t.sourceIds)&&t.sourceIds.length&&t.sourceIds.every(id=>sources.has(id)),'Missing definition, generation guidance or sources: '+t.id);
-      terms.add(p.id+'@'+p.version+'/'+t.id);
+      const localClaim=grouped&&(t.group==='功能建筑'||(t.group==='历史建筑'&&!commonHistoricalDirections.has(t.label)));
+      requireValue(identifier(t.id)&&[t.label,t.definition,t.guidance].every(textValue)&&Array.isArray(t.sourceIds)&&(sharedDesign||(grouped&&!localClaim)||t.sourceIds.length)&&t.sourceIds.every(id=>sources.has(id)),'Missing definition, generation guidance or sources: '+t.id);
+      const ref=p.id+'@'+p.version+'/'+t.id;
+      terms.add(ref);
+      if(sharedDesign&&['容积率高','容积率低'].includes(t.label))floorAreaRatios.add(ref);
     }
   }
+  function checkTags(tags,owner){
+    const refs=tags??[];
+    requireValue(Array.isArray(refs)&&distinct(refs,'ref'),'Invalid designTags on '+owner);
+    for(const t of refs)requireValue(terms.has(t.ref)&&textValue(t.reason)&&textValue(t.source),'Unknown preset term or missing object evidence on '+owner);
+    requireValue(refs.filter(t=>floorAreaRatios.has(t.ref)).length<2,'Conflicting floor area ratio tags on '+owner);
+  }
   for(const row of parcels){
-    const refs=row.designTags??[];requireValue(Array.isArray(refs)&&distinct(refs,'ref'),'Invalid designTags on '+row.id);
-    for(const t of refs)requireValue(terms.has(t.ref)&&textValue(t.reason)&&textValue(t.source),'Unknown preset term or missing object evidence on '+row.id);
+    checkTags(row.designTags,row.id);
+    for(const member of row.members??[]){
+      if(member.designTags!==undefined)checkTags(member.designTags,row.id+'/'+(member.buildingId??member.id));
+    }
   }
 }
 export function mapHeading(scene){

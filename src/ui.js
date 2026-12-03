@@ -6,9 +6,9 @@ let view={...initial,...payload.view,camera:{...defaultCam,...payload.view?.came
 let inspected=null;
 const presetAxes={city:'城市特色',design:'设计补充'};
 function tags(p,axis){
-  if(axis==='design')return [p.classification.design,...(p.classification.aux??[]),...(p.classification.secondary??[]).map(v=>v.value)];
+  if(axis==='design')return designFilterTags(p.classification);
   if(axis==='category'||axis==='space')return [p.classification[axis]];
-  return (p.designTags??[]).map(t=>t.ref);
+  return [...(p.designTags??[]),...(p.members??[]).flatMap(m=>m.designTags??[])].map(t=>t.ref);
 }
 function groupButtons(parent,key,title,options){
   const field=document.createElement('fieldset'),legend=document.createElement('legend'),chips=document.createElement('div');
@@ -26,15 +26,32 @@ function groupButtons(parent,key,title,options){
   parent.append(field);
 }
 for(const [key,title] of Object.entries({category:'建筑类别',space:'空间构成',design:'设计取向'})){
-  groupButtons(el('axes'),key,title,[{value:'',label:'全部'},...payload.vocabulary[key].map(value=>({value,label:value}))]);
+  const values=key==='design'?designVocabulary(payload.vocabulary.design):payload.vocabulary[key];
+  groupButtons(el('axes'),key,title,[{value:'',label:'全部'},...values.map(value=>({value,label:value}))]);
 }
-const extras=document.createElement('details'),summary=document.createElement('summary');summary.textContent='设计取向补充项';extras.append(summary);el('axes').append(extras);
+const restoredSubtypes=document.createElement('div');el('axes').append(restoredSubtypes);
+const extras=document.createElement('details'),summary=document.createElement('summary'),hint=document.createElement('p');
+summary.textContent='设计取向补充项（可选）';
+hint.className='meta';hint.textContent='城市特色和设计补充用于细化设计取向。两组均可留空，也可多选。';
+extras.append(summary,hint);el('axes').append(extras);
 for(const [axis,title] of Object.entries(presetAxes)){
   const pack=scene.designPresets?.find(p=>p.kind===axis),sub=document.createElement('details'),head=document.createElement('summary');head.textContent=title;sub.append(head);extras.append(sub);
-  if(pack)groupButtons(sub,'preset-'+axis,pack.title,pack.terms.map(t=>({value:pack.id+'@'+pack.version+'/'+t.id,label:t.label,description:t.definition+' · '+t.guidance})));
+  if(pack){
+    const buttons=(title,terms)=>groupButtons(sub,'preset-'+axis,title,terms.map(t=>({value:pack.id+'@'+pack.version+'/'+t.id,label:t.label,description:t.definition+' · '+t.guidance})));
+    if(axis==='city'&&pack.terms.some(t=>t.group)){
+      for(const family of designFamilies)buttons(family,pack.terms.filter(t=>t.group===family));
+      const ungrouped=pack.terms.filter(t=>!designFamilies.includes(t.group));
+      if(ungrouped.length)buttons(pack.title,ungrouped);
+    }else buttons(pack.title,pack.terms);
+  }
   else{const hint=document.createElement('small');hint.textContent='本图尚未接入'+title+'预制包';sub.append(hint);}
 }
 function syncChips(){
+  const saved=(filters.design??[]).filter(knownDesignSubtype);
+  if(restoredSubtypes.dataset.values!==JSON.stringify(saved)){
+    restoredSubtypes.dataset.values=JSON.stringify(saved);restoredSubtypes.replaceChildren();
+    if(saved.length)groupButtons(restoredSubtypes,'design','已恢复的细分筛选',saved.map(value=>({value,label:value})));
+  }
   for(const b of el('axes').querySelectorAll('button[data-axis]')){
     const active=filters[b.dataset.axis]??[];
     b.setAttribute('aria-pressed',b.dataset.value?active.includes(b.dataset.value):active.length===0);
@@ -70,16 +87,23 @@ function drawDetail(){
   line('h2',info.title);line('p',info.definition);
   for(const row of info.sections){line('h3',names[row.kind]);line('p',row.text);}
   if(info.item?.classification){
-    for(const t of info.item.designTags??[]){
+    const owner=info.member??info.item;
+    for(const t of owner.designTags??[]){
       const pack=scene.designPresets?.find(p=>t.ref.startsWith(p.id+'@'+p.version+'/')),term=pack?.terms.find(v=>t.ref.endsWith('/'+v.id));
-      if(term)line('p',term.label+' · '+t.reason+'（'+t.source+'）');
+      if(term)line('p',(info.member?'构件':'地块')+'「'+(owner.name??owner.id)+'」 · '+term.label+' · '+t.reason+'（'+t.source+'）');
     }
     for(const n of informationFor(info.item))line('p',noteText(n));
   }
 }
 function refresh(){
   matched=scene.parcels.filter(p=>[p.id,p.no,p.name,...p.members.map(m=>m.name)].join(' ').toLowerCase().includes(query.toLowerCase())&&Object.entries(filters).every(([k,values])=>!values?.length||tags(p,k).some(v=>values.includes(v))));
-  if(zoneFilter)matched=matched.filter(p=>zones([p],view.zoneMode).rows.some(r=>r.label===zoneFilter));
+  if(zoneFilter)matched=matched.filter(p=>{
+    const rows=zones([p],view.zoneMode).rows;
+    if(rows.some(r=>r.label===zoneFilter))return true;
+    if(!rows.length||view.zoneMode==='function')return false;
+    const c=normalizeParcelClassification(p.classification),prefix=view.zoneMode==='combined'?(p.zone??p.use)+' · ':'';
+    return [c.design,c.designSubtype,c.designDetail].some(v=>v&&prefix+v===zoneFilter);
+  });
   visible=matched.filter(p=>!hidden.has(p.id));view.visible=visible.map(p=>p.id);
   if(!visible.some(p=>p.id===view.selected))view.selected=visible[0]?.id;
   if(inspected?.pick&&inspected.key!==JSON.stringify([kind,view.visible,view.zoneMode,!!view.nearby,view.camera,view.roads,view.buildings,view.mode]))inspected=inspected.id?{id:inspected.id}:null;
@@ -125,6 +149,10 @@ el('sources').onclick=()=>download('sources.json',JSON.stringify(scene.parcels.m
 el('saveView').onclick=()=>download('view.json',JSON.stringify(state(),null,2));
 el('loadView').onchange=async e=>{try{const saved=JSON.parse(await e.target.files[0].text());if(saved.mapId!==scene.mapId||saved.revision!==scene.revision)throw Error('地图版本不匹配');
     inspected=null;view={...initial,...saved.view};kind=saved.kind;query=el('search').value=saved.query??'';filters=Object.fromEntries(Object.entries(saved.filters??{}).filter(([k,v])=>Array.isArray(v)&&['category','space','design','preset-city','preset-design'].includes(k)));hidden=new Set(saved.hidden??[]);zoneFilter=saved.zoneFilter??'';
+    if(filters.design)filters.design=[...new Set(filters.design.map(designFilterValue))];
+    if(zoneFilter&&view.zoneMode!=='function'){
+      const parts=zoneFilter.split(' · ');parts[parts.length-1]=designFilterValue(parts.at(-1));zoneFilter=parts.join(' · ');
+    }
     refresh();
   }catch(err){alert(err.message);}};
 el('relations').onclick=()=>download('relations.json',JSON.stringify({state:state(),report},null,2));

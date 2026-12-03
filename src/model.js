@@ -1,8 +1,9 @@
 import {footprint} from './geometry.js';
 import {assess,hints,classificationVocabulary} from './classification.js';
+import {normalizeDesignClaim,normalizeParcelClassification} from './classification-orientation.js';
 import {candidateState,skillRegistry} from './platform-skills.js';
 import {validateDesignPacks} from './design-presets.js';
-export const VERSION='1.4.2';
+export const VERSION='1.5.0';
 export const stages=['classify','research','inventory','massing','preview','analyze'];
 export const modes=['manual','ai_managed','rules'];
 export function need(ok,message){if(!ok)throw Error(message);}
@@ -38,8 +39,9 @@ export function validate(input) {
 export function classify(p,profile={},finding){
   const advice=finding??assess({id:p.id,name:p.name,subject:p.realWorldSubject??p.name,study:p.classificationStudy,hints:hints(p,profile),vocabulary:classificationVocabulary(profile.vocabulary)});
   const {subject,axes,sources,searches,researcher}=advice;
-  return {id:p.id,name:p.name,no:p.no,raw:p.raw??p.classification??{},classification:advice.classification,
-    classificationEvidence:{subject,axes,sources,searches,researcher},hints:advice.hints,
+  const reviewedAxes=axes?.design?{...axes,design:normalizeDesignClaim(axes.design)}:axes;
+  return {id:p.id,name:p.name,no:p.no,raw:p.raw??p.classification??{},classification:normalizeParcelClassification(advice.classification),
+    classificationEvidence:{subject,axes:reviewedAxes,sources,searches,researcher},hints:normalizeParcelClassification(advice.hints),
     planningAction:p.planningAction??profile.byUse?.[p.use]?.planningAction??profile.defaults?.planningAction??'building',gaps:advice.gaps};
 }
 export function research(p,classified,extra=[]) {
@@ -66,7 +68,7 @@ export function inventory(p,c,r){
     if(item.heightM==null&&new Set(candidates.map(f=>f.value)).size===1){item.heightM=candidates[0].value;item.dimensionSource=candidates[0];}
     return item;
   });
-  return {id:p.id,no:p.no,name:p.name,rect:p.rect,color:p.color,classification:c.classification,classificationEvidence:c.classificationEvidence,
+  return {id:p.id,no:p.no,name:p.name,rect:p.rect,color:p.color,classification:normalizeParcelClassification(c.classification),classificationEvidence:c.classificationEvidence,
     designTags:p.designTags,raw:c.raw,selection:p.selection,placement:p.placement,geometrySource:p.geometrySource,sourceParcelId:p.sourceParcelId,templateId:p.templateId,boundaryRing:p.boundaryRing,productionTasks:p.productionTasks,
     planningAction:c.planningAction,use:p.use,zone:p.zone,priority:p.priority,landscape:p.landscape,publicUse:p.publicUse,
     entrance:p.entrance,entranceStatus:p.entranceStatus,entranceSource:p.entranceSource,entryHint:p.entryHint,host:p.host,neighbors:p.neighbors??[],productionMembers:p.productionMembers,arrangement:p.arrangement,acceptance:p.acceptance,members,facts:r.facts,

@@ -1,0 +1,314 @@
+{
+  "id": "design-history",
+  "version": "1.0.0",
+  "kind": "design",
+  "title": "建筑、景观与城市设计史常用形式",
+  "sources": [
+    {
+      "id": "timber",
+      "title": "UNESCO 非物质文化遗产 · 中国传统木结构营造技艺",
+      "url": "https://ich.unesco.org/en/RL/chinese-traditional-architectural-craftsmanship-for-timber-framed-structures-00223"
+    },
+    {
+      "id": "axis",
+      "title": "UNESCO 世界遗产中心 · Beijing Central Axis",
+      "url": "https://whc.unesco.org/en/list/1714/"
+    },
+    {
+      "id": "court",
+      "title": "北京市政府英文门户 · The Art of Living a Harmonious and Orderly Life",
+      "url": "https://english.beijing.gov.cn/specials/beijingmagazine/list/202403/P020240325495049463407.pdf"
+    },
+    {
+      "id": "suzhou",
+      "title": "UNESCO 世界遗产中心 · Classical Gardens of Suzhou",
+      "url": "https://whc.unesco.org/en/list/813/"
+    },
+    {
+      "id": "ryoan",
+      "title": "京都市文化财保护部门 · Ryoan-ji",
+      "url": "https://www2.city.kyoto.lg.jp/bunshi/bunkazai/isan-o-e.htm"
+    },
+    {
+      "id": "persia",
+      "title": "UNESCO 世界遗产中心 · The Persian Garden",
+      "url": "https://whc.unesco.org/en/list/1372/"
+    },
+    {
+      "id": "parthenon",
+      "title": "雅典卫城文物修复局 · Parthenon",
+      "url": "https://www.ysma.gr/en/monuments/parthenon/"
+    },
+    {
+      "id": "pont",
+      "title": "UNESCO 世界遗产中心 · Pont du Gard (Roman Aqueduct)",
+      "url": "https://whc.unesco.org/en/list/344/"
+    },
+    {
+      "id": "chartres",
+      "title": "沙特尔主教座堂 · The Cathedral",
+      "url": "https://www.cathedrale-chartres.org/en/visite/discover/the-cathedral/"
+    },
+    {
+      "id": "pienza",
+      "title": "UNESCO 世界遗产中心 · Historic Centre of the City of Pienza",
+      "url": "https://whc.unesco.org/en/list/789/"
+    },
+    {
+      "id": "walk",
+      "title": "凡尔赛宫 · The Walks",
+      "url": "https://en.chateauversailles.fr/discover/estate/gardens/walks"
+    },
+    {
+      "id": "parterre",
+      "title": "凡尔赛宫 · Discover the South Parterre",
+      "url": "https://en.chateauversailles.fr/news/patronage-news/support-restoration-south-parterre-plant-embroideries"
+    },
+    {
+      "id": "iron",
+      "title": "English Heritage · History of Iron Bridge",
+      "url": "https://www.english-heritage.org.uk/visit/places/iron-bridge/history/"
+    },
+    {
+      "id": "letchworth",
+      "title": "莱奇沃思国际田园城市展馆 · International Garden Cities Exhibition",
+      "url": "https://www.discoverletchworth.co.uk/culture-learning/our-venues/international-garden-cities-exhibition/"
+    },
+    {
+      "id": "barcelona",
+      "title": "巴塞罗那历史博物馆 · Park Güell and its origins, 1894–1926",
+      "url": "https://www.barcelona.cat/museuhistoria/sites/default/files/activitats_pdf/2025-05/positParckGuell_Angles_novembre12J.pdf"
+    },
+    {
+      "id": "bauhaus",
+      "title": "德绍包豪斯基金会 · Bauhaus Building",
+      "url": "https://bauhaus-dessau.de/en/venues/bauhaus-building/"
+    },
+    {
+      "id": "savoye",
+      "title": "勒·柯布西耶基金会 · Villa Savoye et loge du jardinier",
+      "url": "https://www.fondationlecorbusier.fr/oeuvre-architecture/realisations-villa-savoye-et-loge-du-jardinier-poissy-france-1928-1931/"
+    },
+    {
+      "id": "brasilia",
+      "title": "巴西国家历史艺术遗产研究院 IPHAN · A invenção da superquadra",
+      "url": "https://www.gov.br/iphan/pt-br/superintendencias/distrito-federal/2025-web-ainvencaodasuperquadra_compressed.pdf"
+    },
+    {
+      "id": "falling",
+      "title": "流水别墅保护机构 · Preservation History",
+      "url": "https://fallingwater.org/learn/preservation-and-collections/preservation-history/"
+    },
+    {
+      "id": "tate",
+      "title": "Herzog & de Meuron · 126 Tate Modern",
+      "url": "https://www.herzogdemeuron.com/projects/126-tate-modern/"
+    },
+    {
+      "id": "exhibit-persia",
+      "title": "史密森尼国立亚洲艺术博物馆 · Gardens in Iranian Art",
+      "url": "https://artsandculture.google.com/story/MwXhLdxioWY4Lw"
+    },
+    {
+      "id": "exhibit-pienza",
+      "title": "意大利 UNESCO 全国委员会青年委员会 · Pienza – The first “Ideal City” becomes real",
+      "url": "https://artsandculture.google.com/story/7wUxNM4pnbJlLQ"
+    },
+    {
+      "id": "exhibit-letchworth",
+      "title": "Historic England · An Introduction to English Garden Cities",
+      "url": "https://artsandculture.google.com/story/BgURRPBNYyMGJA"
+    },
+    {
+      "id": "exhibit-brasilia",
+      "title": "巴西建筑师协会联邦区分会 · 308 Sul, the Model Superblock",
+      "url": "https://artsandculture.google.com/story/LAURHF8XnJGjjA"
+    }
+  ],
+  "terms": [
+    {
+      "id": "timber-frame",
+      "label": "榫卯木构",
+      "definition": "中国传统木构用榫卯把柱、梁、檩等独立木件接成骨架。",
+      "guidance": "先定柱网和开间，再把梁檩接回柱位；在剖面中显示屋顶之下的结构层次。",
+      "sourceIds": [
+        "timber"
+      ]
+    },
+    {
+      "id": "urban-axis",
+      "label": "城市中轴",
+      "definition": "连续的城市轴线把道路、广场与重要建筑组织成可辨认的序列，北京中轴线是历史实例。",
+      "guidance": "在总平先标轴线起止和主要节点，再安排轴上的门、开放空间与主体建筑，检查沿线视线。",
+      "sourceIds": [
+        "axis"
+      ]
+    },
+    {
+      "id": "courtyard",
+      "label": "四合院围合",
+      "definition": "北京四合院以四面的房屋围出共享的露天院心，多个院落可串联。",
+      "guidance": "先留出院心和进门通道，再沿四边分配房屋。较深地块可用门或过厅连接下一进。",
+      "sourceIds": [
+        "court"
+      ]
+    },
+    {
+      "id": "miniature-landscape",
+      "label": "缩景山水园",
+      "definition": "中国古典园林在有限园址内组织水面、山石、植物和园林建筑，使人体验更大尺度的自然山水。",
+      "guidance": "以水面或山石为主景，配置岸边建筑和沿岸观看点；检查从不同位置看到的主景关系。",
+      "sourceIds": [
+        "suzhou"
+      ]
+    },
+    {
+      "id": "dry-landscape",
+      "label": "枯山水",
+      "definition": "日本枯山水以石组、砂砾及其间的空白凝练表现自然景象，龙安寺庭园是实例。",
+      "guidance": "用几组大小不一的石体组织重心，给砂砾留出连续空白，再从主要观赏侧校验疏密。",
+      "sourceIds": [
+        "ryoan"
+      ]
+    },
+    {
+      "id": "four-part-garden",
+      "label": "波斯四分园",
+      "definition": "波斯园林常将园地划为四个部分，水兼具灌溉、表现秩序和观赏的作用。",
+      "guidance": "用两条主水道或园路组织四区；标注水源、流向和去处，将亭榭与树荫安排在可达处。",
+      "sourceIds": [
+        "persia",
+        "exhibit-persia"
+      ]
+    },
+    {
+      "id": "peripteral",
+      "label": "围柱式神庙",
+      "definition": "古希腊围柱式神庙的柱列环绕内殿，四面可读出连续柱廊，帕特农神庙是实例。",
+      "guidance": "以矩形内殿为核心，外圈设有进深的连续柱廊；在两端和长侧分别核对开间节奏。",
+      "sourceIds": [
+        "parthenon"
+      ]
+    },
+    {
+      "id": "arcade-aqueduct",
+      "label": "连续拱券",
+      "definition": "连续拱券让一系列桥墩之间形成重复拱跨。加尔桥用叠层拱廊把引水渠抬过河谷。",
+      "guidance": "按河谷剖面定桥面标高与桥墩位置，再排拱跨；如设叠层，检验上下支承的对应关系。",
+      "sourceIds": [
+        "pont"
+      ]
+    },
+    {
+      "id": "flying-buttress",
+      "label": "哥特式飞扶壁",
+      "definition": "飞扶壁以架空拱臂将高处的侧推力传给外侧扶壁，沙特尔主教座堂外部可见连续实例。",
+      "guidance": "在横剖面中对准高墙受力处和外侧墩身，再沿中殿各开间重复；保留拱臂下方的空隙。",
+      "sourceIds": [
+        "chartres"
+      ]
+    },
+    {
+      "id": "renaissance-piazza",
+      "label": "文艺复兴广场",
+      "definition": "皮恩扎的庇护二世广场把教堂、宫邸等建筑作为共同界定公共空间的立面来组织。",
+      "guidance": "先定公共空地的轮廓与进场街口，再分配围合建筑；从街口与广场中心复核主立面的可见度。",
+      "sourceIds": [
+        "pienza",
+        "exhibit-pienza"
+      ]
+    },
+    {
+      "id": "garden-perspective",
+      "label": "园林轴景",
+      "definition": "法国规整式园林可用一条长轴串起步道、喷泉和水体，以远端景物收束视线。",
+      "guidance": "从主要观赏点布置一条连续视廊，在近、中、远三段安排不同节点；控制两侧植栽遮挡。",
+      "sourceIds": [
+        "walk"
+      ]
+    },
+    {
+      "id": "embroidered-parterre",
+      "label": "刺绣花坛",
+      "definition": "低矮、整形的植物带在花坛地面勾出卷叶等纹样，与不同材质的底面形成对比。",
+      "guidance": "先按上层露台视点判断可见的图案尺度，再将卷曲边带和底面分开建模，检查远看轮廓。",
+      "sourceIds": [
+        "parterre"
+      ]
+    },
+    {
+      "id": "cast-iron-arch",
+      "label": "铸铁拱桥",
+      "definition": "以并列铁拱肋跨过水面、承托桥面的结构，英国铁桥展示了工业革命早期铸铁构件的使用。",
+      "guidance": "先设定两岸桥台与桥面标高，跨中保留净空；在横向重复拱肋，分别表现桥面与肋间构件。",
+      "sourceIds": [
+        "iron"
+      ]
+    },
+    {
+      "id": "garden-city",
+      "label": "田园城市",
+      "definition": "霍华德的田园城市设想把城镇生活和乡村环境结合，在有边界的聚落周边保留乡野绿带。",
+      "guidance": "先划聚落边界与外围绿带，再安排住宅、就业和公共设施，并留出居住区通向绿地的路径。",
+      "sourceIds": [
+        "letchworth",
+        "exhibit-letchworth"
+      ]
+    },
+    {
+      "id": "grid-blocks",
+      "label": "正交街网",
+      "definition": "两组交叉街道把城市用地划成连续街坊。巴塞罗那扩展区采用规则网格来组织街道和街坊。",
+      "guidance": "先定街道方向和街坊进深，再插入公共空间；表现巴塞罗那案例时可把街角削成斜面，打开交叉口。",
+      "sourceIds": [
+        "barcelona"
+      ]
+    },
+    {
+      "id": "curtain-wall",
+      "label": "玻璃幕墙",
+      "definition": "现代建筑用独立于主要承重骨架的玻璃外皮围护空间，德绍包豪斯工坊翼是实例。",
+      "guidance": "将柱网退入立面之后，按玻璃分格组织外皮；在转角表现幕墙与楼板、柱网之间的位置关系。",
+      "sourceIds": [
+        "bauhaus"
+      ]
+    },
+    {
+      "id": "pilotis",
+      "label": "底层架空柱",
+      "definition": "现代主义建筑用柱支起主要体量，使首层地面可供通行或使用，萨伏伊别墅是实例。",
+      "guidance": "先抬高主体，留下清晰的架空净高。布置柱列和首层入口，检查地面动线能否穿越或回转。",
+      "sourceIds": [
+        "savoye"
+      ]
+    },
+    {
+      "id": "superquadra",
+      "label": "超级街坊",
+      "definition": "巴西利亚的超级街坊以绿化丰富的大尺度居住单元组织多栋住宅和公共配套，楼间保有共享地面。",
+      "guidance": "用多栋体量组成一个街坊，给树荫、步行与公共设施留出连贯空间；检查街坊内部和城市道路的接口。",
+      "sourceIds": [
+        "brasilia",
+        "exhibit-brasilia"
+      ]
+    },
+    {
+      "id": "cantilevered-terrace",
+      "label": "悬挑露台",
+      "definition": "露台从主体向外伸出，使外缘之下保持开放；流水别墅以多层水平悬挑建立建筑与溪谷的关系。",
+      "guidance": "把露台锚入主楼并错层伸向景观，沿剖面标出支承与悬挑段；从下方检查露台下的空间。",
+      "sourceIds": [
+        "falling"
+      ]
+    },
+    {
+      "id": "adaptive-reuse",
+      "label": "适应性再利用",
+      "definition": "以新用途重新组织既有建筑，同时利用原结构或空间特征。泰特现代美术馆沿用了旧发电站的大空间。",
+      "guidance": "先标出保留的壳体、结构和主空间，再加入新入口、参观流线和展厅；图上区分原件与新增体。",
+      "sourceIds": [
+        "tate"
+      ]
+    }
+  ]
+}

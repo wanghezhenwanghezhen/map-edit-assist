@@ -1,3 +1,4 @@
+import {canonicalDesign} from './classification-orientation.js';
 // Coordinates are east, south and elevation. Each member belongs to one parcel.
 export const kinds = ['roofElevation', 'streetConnectivity', 'functionalZones', 'occlusion'];
 export const names = {roofElevation:'高程关系', streetConnectivity:'沿街入口与路网', functionalZones:'功能分区', occlusion:'信息遮挡'};
@@ -106,7 +107,7 @@ const onSide=(side,t)=>side.axis===0?[side.fixed,t]:[t,side.fixed];
 function zones(visible,mode) {
   const labels=new Map(), rows=[];
   for(const p of visible) {
-    const f=p.zone??p.use,style=p.classification?.design;
+    const f=p.zone??p.use,style=canonicalDesign(p.classification?.design);
     if(mode!=='style' && (['reserve','resolve_use'].includes(p.planningAction)||!f)) continue;
     const label=mode==='style'?style:mode==='combined'?(style?f+' · '+style:null):f;
     if(label){if(!labels.has(label))labels.set(label,[]);labels.get(label).push(p);}

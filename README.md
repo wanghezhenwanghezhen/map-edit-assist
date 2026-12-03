@@ -1,12 +1,14 @@
 # Map Edit Assist · 地图编辑辅助
 
-把建筑制作清单编成可复核的地块、白模和分析图。命令行和 stdio MCP 调用同一内核。苏州示例包含四处可查证的真实场所。分类可逐项查看来源。地块、道路、入口及白模尺寸采用原创教学示意，模型单位为米。
+把建筑制作清单编成可复核的地块、白模和分析图。命令行和 stdio MCP 调用同一内核。苏州完整示例包含四处可查证的真实场所，批量示例选取其中两处馆址。两份示例都带苏州城市特色 20 词和全城通用的设计补充 31 词，可直接在预览里查看。地块、道路、入口及白模尺寸采用原创教学示意，模型单位为米。
 
 ## 分类筛选、设计词包与地图点选
 
-在「分类筛选」中点一次细分项选中，再点一次取消。同组可多选，跨组同时生效。「设计取向补充项」分城市特色和设计补充。项目可接入自己的 20 词预制包，用带来源的对象记录关联标签。打开「逐栋筛选」可单独控制实例显隐。点击图中的构件、道路、入口、高点、连线或遮挡区域，右栏才显示对应简介与相关分析。分区口径随功能分区图出现，最近三种功能随空间联通图出现。
+在「分类筛选」中选建筑类别、空间构成和设计取向。同一栏可多选，再点一次即可取消。展开「设计取向补充项」可查两栏词。「城市特色」随城市切换，分为历史建筑、折衷／改造建筑、现代建筑、景观、功能建筑。「设计补充」按固定顺序列出 31 个跨城可选词，从「容积率高」到「微地形塑造」。每栋可以两栏都留空、只用一栏，或在两栏各选多词。
 
-[接入城市词包、定义建筑数和阅读制作单](docs/DESIGN-PRESETS.md)
+词包提供备选词。制作人员在输入中给具体对象填选词理由、作用部位和出处，预览中的词按钮即可筛出相符的实例。打开「逐栋筛选」可控制单个实例显隐。点地图中的构件、道路、入口、高点、连线或遮挡区域可查详情。分区口径随功能分区图出现，最近三种功能随空间联通图出现。
+
+[调用城市目录、查全城通用的 31 词和填写逐栋证据](docs/DESIGN-PRESETS.md)
 
 ## 在平台内筛选、试排和追加 Skill
 
@@ -45,7 +47,7 @@ node bin/cli.js export --job quay-job --out quay-export
 
 打开 `quay-export/preview/preview.html`，在右栏搜索「苏州博物馆本馆」。可切换平面与旋转白模，点击「检查建筑分类」查看每一项的部位、判断和来源。四张 PNG 及关系表位于 `quay-export/analyze/` 下。`manifest.json` 记录文件哈希、分类证据回执、审核人及版本。
 
-在检出的工具目录执行 `npm install -g .`，或下载发行包并执行 `npm install -g ./map-edit-assist-1.4.2.tgz`。安装后可从任意目录运行以下命令。
+在检出的工具目录执行 `npm install -g .`。使用发行包时，把下载的 `.tgz` 文件路径传给 `npm install -g`。安装后可从任意目录运行以下命令。
 
 ```sh
 map-edit-assist example --out quay.json
@@ -65,15 +67,15 @@ map-edit-assist export --job quay-job --out quay-export
 
 默认筛选按项目词表依次列出全部选项，当前地图没有实例的类别也可点选。每轴的“全部”清除该轴限制。设计取向匹配主取向及有部位证据的辅助取向。
 
-**“古建”怎样填写。** 本示例沿用五个同级设计取向，即古建、折衷主义设计／改造、现代性建筑、参数化设计和自然景观。主取向与辅助取向共用这张词表。其他项目可在 `profile.vocabulary` 定义自己的三轴词表。
+默认设计取向与城市特色菜单共用五个组名。设计取向描述这个对象的主体或有独立证据的部位。城市特色列出本城可进一步查证的词。建筑类别仍回答对象在地图里承担的角色。例如市政厅的实际用途可记作行政办公，要归入「地标建筑」还需提供在指定范围内用作参照的证据。如何按城市功能定位选出有代表性的设施，见[词包与实例说明](docs/DESIGN-PRESETS.md)。
 
 | 设计字段 | 填写方法 |
 | --- | --- |
-| `design.value`、`design.detail` | 主体确属古建时，主取向可填“古建”，细分可写“中国古建”，有足够资料时再写具体时代、地域或类型。细分只解释所属的取向。 |
-| `design.secondary[]` | 整体设计属于“折衷主义设计／改造”，且资料证实某座旧殿实际保留时，可给这座旧殿另记“古建”，在该项内细分“中国古建”。每项都要填写具体部位、理由和来源。这个组合取决于具体项目。 |
+| `design.value`、`design.detail` | 主体确属「历史建筑」时，细分可注明已核实的中国朝代，或海外建筑所在国家／地区、历史时期和具体风格。写明资料指向的建筑及建造、重建或修缮阶段。 |
+| `design.secondary[]` | 整体属「折衷／改造建筑」且资料证实保留旧殿时，可将「历史建筑」另记在该殿，填写具体部位、细分、判断理由和来源。 |
 | `design.influences[]` | 现当代建筑借用传统园林、屋面或色彩语言时，在相应部位记录影响元素。辅助取向只用于有独立设计依据的实体或部位。 |
 
-苏州博物馆本馆采用 **地标建筑 → 院落组群 → 现代性建筑**。主庭院借鉴苏州古典园林，墙面与屋面呼应江南民居，两项分别保存在 `influences`。上海三联书店苏州平江路店归入“折衷主义设计／改造”中的既有建筑改造分支，细分写明原办公楼改作书店。打开输入 JSON 可看完整来源和逐项理由。[本馆设计方](https://pei-architects.com/projects/suzhou-museum/) · [书店设计者访谈](https://www.thepaper.cn/newsDetail_forward_29708721) · [示例数据](examples/quay.json)
+苏州博物馆本馆以地标建筑身份入图。空间由院落组织，主体属现代建筑，主庭院及墙面屋面的地方传统影响分别保存在 `influences`。上海三联书店苏州平江路店采用既有办公楼改作书店的证据，支持「折衷／改造建筑」的判断。每个结论都可以在示例里查到对象、部位和出处。[本馆设计方](https://pei-architects.com/projects/suzhou-museum/) · [书店设计者访谈](https://www.thepaper.cn/newsDetail_forward_29708721) · [示例数据](examples/quay.json)
 
 ### 大模型取证与一个人工复核窗口
 
@@ -106,7 +108,7 @@ map-edit-assist classification --job project-job --serve --open
 ```sh
 map-edit-assist run --input quay.json --job manual-job
 map-edit-assist status --job manual-job --stage classify
-map-edit-assist review --job manual-job --revision suzhou-studies-2026-12-02.2 --stage classify --hash HASH --decision approve --actor-type human --evidence observations.json --reviewer designer --reason "已核对当前分类表"
+map-edit-assist review --job manual-job --revision suzhou-studies-2026-12-03.2 --stage classify --hash HASH --decision approve --actor-type human --evidence observations.json --reviewer designer --reason "已核对当前分类表"
 map-edit-assist run --input quay.json --job manual-job
 ```
 

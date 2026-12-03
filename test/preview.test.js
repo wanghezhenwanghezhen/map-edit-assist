@@ -8,7 +8,7 @@ import {analyze,footprint} from '../src/geometry.js';
 const sample=JSON.parse(fs.readFileSync(new URL('../examples/quay.json',import.meta.url)));
 test('map title, date and explicit building identity survive grouping and missing metadata',()=>{
   const example=mapHeading(sample);assert.equal(example.title,'地图编辑辅助工具·使用示意·苏州市地图（局部）');
-  assert.match(example.subtitle,/4 个地块 · 6 栋建筑 · 2026-12-02/);
+  assert.match(example.subtitle,/4 个地块 · 6 栋建筑 · 2026-12-03/);
   const official=structuredClone(sample);official.mapMeta={city:'南京市',updatedAt:'2026-12-01'};delete official.parcels[0].members[0].buildingId;
   assert.equal(mapHeading(official).title,'地图编辑辅助工具·南京市地图');assert.match(mapHeading(official).subtitle,/待核/);
 });
@@ -16,8 +16,10 @@ test('external packs are version- and city-bound and object evidence must refere
   const sources=[{id:'s',title:'Fixture',url:'https://example.org/'}];
   const terms=Array.from({length:20},(_,i)=>({id:'term-'+i,label:'Term '+i,definition:'Fixture definition',guidance:'Fixture instruction',sourceIds:['s']}));
   const pack={kind:'city',id:'city-test',version:'1',city:'苏州',title:'test',sources,terms};
-  const opts={expectedRevision:sample.revision,nextRevision:'next',snapshot:sample,packs:[pack]};
-  const draft=attachPresets(opts);assert.equal(draft.designPresets.length,1);assert.equal(sample.designPresets,undefined);
+  const empty=structuredClone(sample);delete empty.designPresets;
+  for(const parcel of empty.parcels){delete parcel.designTags;for(const member of parcel.members??[])delete member.designTags;}
+  const opts={expectedRevision:empty.revision,nextRevision:'next',snapshot:empty,packs:[pack]};
+  const draft=attachPresets(opts);assert.equal(draft.designPresets.length,1);assert.equal(empty.designPresets,undefined);
   assert.throws(()=>attachPresets({...opts,expectedRevision:'old'}),/revision/i);
   assert.throws(()=>attachPresets({...opts,packs:[{...pack,city:'上海'}]}),/match/);
   assert.throws(()=>validateDesignPacks([{...pack,terms:terms.slice(1)}],sample.mapMeta),/20/);

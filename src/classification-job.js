@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
-import {assess,axisOrder,axisNames,hints,questions,checkAxis,sourceUsable,classificationVocabulary} from './classification.js';
+import {canonicalDesign,legacyHostDesign,normalizeParcelClassification} from './classification-orientation.js';
+import {assess,axisOrder,axisNames,hints,rawHints,questions,checkAxis,sourceUsable,classificationVocabulary} from './classification.js';
 import {sha,stable,withJob} from './files.js';
 import {need} from './model.js';
 const hash=v=>sha(stable(v));
@@ -11,9 +12,20 @@ export function prepareBoard(s,input,notes=new Map()) {
       context:{location:p.location??input.location,use:p.use,planningAction:p.planningAction,facts:p.facts??[],...(notes.get(p.id)?.length?{skillNotes:notes.get(p.id)}:{})},
       hints:hints(p,input.profile),vocabulary:classificationVocabulary(input.profile?.vocabulary),study:p.classificationStudy??null};
     const signature=hash([row,input.profileVersion]);
+    const previous=old.get(p.id);
+    if(previous?.signature===signature)return previous;
+    if(previous){
+      // A prior approval is reusable only against the same original input and profile.
+      const originalDesign=input.profile?.vocabulary?.design;
+      const vocabulary={...row.vocabulary,design:originalDesign?.length?originalDesign:legacyHostDesign};
+      const legacy={...row,hints:rawHints(p,input.profile),vocabulary};
+      if(previous.signature===hash([legacy,input.profileVersion])){
+        return {...previous,hints:row.hints,vocabulary:row.vocabulary,signature};
+      }
+    }
     const searches=row.study?.searches;
     const previousSearches=row.study?.subject===row.subject&&text(row.study.researcher)&&Array.isArray(searches)&&searches.every(a=>text(a?.query)&&text(a?.outcome))?searches:[];
-    return old.get(p.id)?.signature===signature?old.get(p.id):{...row,signature,searches:previousSearches,human:{}};
+    return {...row,signature,searches:previousSearches,human:{}};
   });
   s.board={items};
 }
@@ -36,7 +48,7 @@ export function boardSummary(s) {
 export function classificationRequest(s) {
   const packet=batch(s);
   return {...packet,requests:s.board.items.filter((p,i)=>packet.rows[i].pending.length&&!p.searches.length).map(p=>({
-    id:p.id,subject:p.subject,context:p.context,hints:p.hints,vocabulary:p.vocabulary,
+    id:p.id,subject:p.subject,context:p.context,hints:normalizeParcelClassification(p.hints),vocabulary:classificationVocabulary(p.vocabulary),
     currentStudy:p.study,questions:axisOrder.map(axis=>({axis,question:questions[axis]}))
   }))};
 }
@@ -62,7 +74,7 @@ function humanDecision(item,record,reviewer) {
     const d=record.axes[a];need(d&&text(d.reason),'Human decision needs a reason');
     if(d.defer===true){item.human[a]={defer:true,reason:d.reason,reviewer,claim:{}};continue;}
     need(text(d.reference),'Human decision needs a real-world reference or on-site observation');
-    const same=d.value===before.axes[a].value;
+    const same=(a==='design'?canonicalDesign(d.value):d.value)===before.axes[a].value;
     const claim={...(same?before.axes[a]:{}),...(d.claim??{}),value:d.value,reason:d.reason};
     for(const field of ['status','reviewer','reference','candidate'])delete claim[field];
     const sourceMap=new Set((item.study?.sources??[]).filter(sourceUsable).map(s=>s.id));

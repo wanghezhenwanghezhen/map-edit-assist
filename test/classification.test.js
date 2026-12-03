@@ -3,7 +3,10 @@ import os from 'node:os';
 import path from 'node:path';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {checkAxis,classificationVocabulary} from '../src/classification.js';
+import {assess,checkAxis,classificationVocabulary} from '../src/classification.js';
+import {designFilterTags,designFilterValue,normalizeParcelClassification} from '../src/classification-orientation.js';
+import {prepareBoard,batch} from '../src/classification-job.js';
+import {stable,sha} from '../src/files.js';
 import {manageClassification} from '../src/classification-host.js';
 import {serveClassification} from '../src/classification-server.js';
 import {run,status,exportJob} from '../src/workflow.js';
@@ -13,10 +16,12 @@ test('default and both Suzhou profiles use the complete host axes in authored or
   const expected={
     category:['地标建筑','商店建筑','居民区','装饰建筑','公共景观'],
     space:['单体','联体','建筑组团','院落组群','街区','室外场地'],
-    design:['古建','折衷主义设计／改造','现代性建筑','参数化设计','自然景观']
+    design:['历史建筑','折衷／改造建筑','现代建筑','景观','功能建筑']
   };
   const batch=JSON.parse(fs.readFileSync(new URL('../examples/batch/project.json',import.meta.url)));
   assert.deepEqual(classificationVocabulary(),expected);
+  const oldHost={design:['古建','折衷主义设计／改造','现代性建筑','参数化设计','自然景观']};
+  assert.deepEqual(classificationVocabulary(oldHost),expected);
   assert.deepEqual(example.profile.vocabulary,expected);assert.deepEqual(batch.profile.vocabulary,expected);
   const custom=classificationVocabulary({space:['集合']});assert.deepEqual(custom,{...expected,space:['集合']});
   const rows=JSON.parse(fs.readFileSync(new URL('../examples/batch/buildings.json',import.meta.url))).rows;
@@ -26,6 +31,33 @@ test('default and both Suzhou profiles use the complete host axes in authored or
     const claim=p.classificationStudy.axes.category;
     assert.equal(claim.value,'地标建筑');assert.equal(checkAxis('category',claim,new Set(p.classificationStudy.sources.map(s=>s.id)),expected),null);
   }
+});
+test('legacy orientation claims keep their evidence, independent axes and specific filter matches',()=>{
+  const p=structuredClone(example.parcels[2]),study=p.classificationStudy;
+  const basis={reason:'test fixture for the migration',sourceIds:[study.sources[0].id]};
+  const valueFromStudy=design=>assess({id:p.id,subject:study.subject,study:{...study,axes:{...study.axes,design}},
+    vocabulary:classificationVocabulary(),hints:{design:'古建'}});
+  const secondary={...basis,value:'自然景观',part:'园地',detail:'湿地'};
+  const influences=[{...basis,value:'自然景观的纹理',part:'铺地'}];
+  const row=valueFromStudy({...basis,value:'参数化设计',detail:'曲面网壳',secondary:[secondary],influences});
+  assert.deepEqual(row.pending,[]);
+  assert.equal(row.classification.design,'现代建筑');assert.equal(row.classification.designSubtype,'参数化设计');
+  assert.equal(row.classification.designDetail,'曲面网壳');assert.deepEqual(row.classification.aux,['景观']);
+  assert.equal(row.classification.secondary[0].subtype,'自然景观');assert.equal(row.classification.secondary[0].detail,'湿地');
+  assert.deepEqual(row.classification.influences,influences);assert.deepEqual(row.axes.design.sourceIds,basis.sourceIds);
+  assert.equal(row.classification.category,study.axes.category.value);assert.equal(row.classification.space,study.axes.space.value);
+  const sameFamily=valueFromStudy({...basis,value:'现代性建筑',secondary:[{...basis,value:'参数化设计',part:'附馆'}]});
+  assert.deepEqual(sameFamily.pending,[]);
+  const functional=valueFromStudy({...basis,value:'功能建筑'});
+  assert.equal(functional.classification.design,'功能建筑');assert.equal(functional.classification.category,study.axes.category.value);
+  for(const label of ['现代建筑','参数化设计','景观','自然景观'])assert.ok(designFilterTags(row.classification).includes(designFilterValue(label)));
+  assert.ok(!designFilterTags({design:'现代性建筑'}).includes(designFilterValue('参数化设计')));
+  assert.ok(!designFilterTags({design:'景观',influences}).includes(designFilterValue('自然景观')));
+  assert.equal(designFilterValue('古建筑'),'历史建筑');
+  assert.deepEqual(normalizeParcelClassification({design:'自然景观',aux:['参数化设计']}),{
+    design:'景观',designSubtype:'自然景观',designDetail:'自然景观',aux:['现代建筑'],auxSubtypes:['参数化设计']});
+  assert.deepEqual(classificationVocabulary({design:['古建筑','自定义词']}).design,['历史建筑','自定义词']);
+  assert.deepEqual(valueFromStudy({...basis,value:'参数化设计',sourceIds:[]}).pending,['design']);
 });
 const claims=(job,board,action,records)=>({job,action,revision:board.revision,hash:board.hash,reviewer:'test fixture',records});
 function fixture(t){
@@ -88,4 +120,23 @@ test('distinct historic fabric, design detail, influence and landmark recognitio
   assert.equal(checkAxis('design',example.parcels[2].classificationStudy.axes.design,new Set(example.parcels[2].classificationStudy.sources.map(s=>s.id)),vocab),null);
   const landmark={...ref,value:'地标建筑'};assert.ok(checkAxis('category',landmark,sources));
   assert.equal(checkAxis('category',{...landmark,landmarkRole:{...ref,scope:'one documented neighborhood'}},sources),null);
+});
+test('reopening a version-bound legacy board carries its recorded judgments only for identical inputs',()=>{
+  const p=structuredClone(example.parcels[2]),input={...example,parcels:[p]};
+  input.profile={vocabulary:{...input.profile.vocabulary,design:['古建','折衷主义设计／改造','现代性建筑','参数化设计','自然景观']}};
+  p.classification={design:'参数化设计'};
+  const state={};
+  prepareBoard(state,input);
+  const [current]=state.board.items;
+  const {signature,searches,human,...row}=current;
+  const old={...row,hints:{category:undefined,space:undefined,design:'参数化设计',aux:[]},vocabulary:input.profile.vocabulary};
+  const decision={defer:false,reviewer:'fixture reviewer',reason:'fixture observation',reference:'fixture archive',
+    claim:{value:'参数化设计',reason:'fixture observation',sourceIds:['human-reference']}};
+  state.board.items=[{...old,signature:sha(stable([old,input.profileVersion])),searches:[{query:'fixture',outcome:'retained'}],human:{design:decision}}];
+  prepareBoard(state,input);
+  const [retained]=batch(state).rows;
+  assert.equal(retained.axes.design.status,'human');assert.equal(retained.classification.designDetail,'参数化设计');
+  assert.equal(retained.axes.design.reviewer,'fixture reviewer');assert.equal(retained.searches[0].outcome,'retained');
+  p.name+=' changed';prepareBoard(state,input);
+  assert.deepEqual(state.board.items[0].human,{});
 });

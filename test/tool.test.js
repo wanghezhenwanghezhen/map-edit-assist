@@ -92,7 +92,10 @@ test('names and legacy labels alone require research before massing',async t=>{
     const [row]=JSON.parse(fs.readFileSync(path.join(out,'classify','classify.json')));
     for(const axis of ['category','space','design']){
       assert.equal(row.classification[axis],'unknown');
-      if(job==='legacy')assert.equal(row.hints[axis],legacy.parcels[0].classification[axis]);
+      if(job==='legacy'){
+        assert.equal(row.hints[axis],axis==='design'?'现代建筑':legacy.parcels[0].classification[axis]);
+        assert.equal(row.raw[axis],legacy.parcels[0].classification[axis]);
+      }
     }
   }
 });

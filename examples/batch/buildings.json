@@ -11,7 +11,7 @@
       "classification": {
         "category": "地标建筑",
         "space": "院落组群",
-        "design": "现代性建筑",
+        "design": "现代建筑",
         "aux": []
       },
       "classificationStudy": {
@@ -53,7 +53,7 @@
             ]
           },
           "design": {
-            "value": "现代性建筑",
+            "value": "现代建筑",
             "reason": "钢架支承的几何形天窗把自然光带入中央大厅，展陈空间采用现代博物馆的构造和采光方式。",
             "sourceIds": [
               "museum-guide"
@@ -268,6 +268,13 @@
     },
     {
       "id": "N4",
+      "designTags": [
+        {
+          "ref": "design-supplement@1.0.0/geometric",
+          "reason": "建筑师用十个方体围绕中庭组织馆舍，几何体量决定建筑组合。",
+          "source": "https://www.gmp.de/en/projects/11611/suzhou-museum-west"
+        }
+      ],
       "no": "N4",
       "name": "苏州博物馆西馆",
       "use": "博物馆展览",
@@ -277,7 +284,7 @@
       "classification": {
         "category": "地标建筑",
         "space": "建筑组团",
-        "design": "现代性建筑",
+        "design": "现代建筑",
         "aux": []
       },
       "classificationStudy": {
@@ -325,7 +332,7 @@
             ]
           },
           "design": {
-            "value": "现代性建筑",
+            "value": "现代建筑",
             "reason": "以重复的立方体建立体量秩序，通过带状顶光照亮中庭。",
             "sourceIds": [
               "west-architect"

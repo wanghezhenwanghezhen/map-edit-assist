@@ -19,7 +19,13 @@ if(parent!==window&&/^https?:$/.test(location.protocol)){
     line('h3',p.name);
     if(active==='atlas'||active==='evidence')for(const note of informationFor(p))line('p',noteText(note));
     if(active==='rules'){
-      for(const [key,title] of Object.entries({category:'建筑类别',space:'空间构成',design:'设计取向'}))line('p',title+' · '+p.classification[key]+'　'+(p.classificationEvidence?.axes[key]?.reason??''));
+      const c=normalizeParcelClassification(p.classification);
+      for(const [key,title] of Object.entries({category:'建筑类别',space:'空间构成',design:'设计取向'})){
+        const value=key==='design'?designPath({value:c.design,subtype:c.designSubtype,detail:c.designDetail}):c[key];
+        line('p',title+' · '+value+'　'+(p.classificationEvidence?.axes?.[key]?.reason??''));
+      }
+      for(const s of c.secondary??[])line('p','辅助取向 · '+designPath(s)+' · '+s.part);
+      for(const i of c.influences??[])line('p','影响元素 · '+i.value+' · '+i.part);
       line('button','查看分类与审核依据').onclick=()=>el('classReview').click();
     }else if(active==='evidence'){
       for(const s of p.classificationEvidence?.sources??[]){line('p',s.note??'');if(s.url&&/^https?:\/\//i.test(s.url)){const a=line('a',s.title);a.href=s.url;a.target='_blank';a.rel='noopener noreferrer';}else line('p',s.title+' '+(s.citation??''));}

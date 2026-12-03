@@ -1,4 +1,5 @@
 import {kinds} from './geometry.js';
+import {designPath} from './classification-orientation.js';
 // Positive overlap distinguishes travel along a road from a single corner touch.
 function crossesRoad(a,b,rect){
   if(a[0]===b[0]&&a[1]===b[1])return false;
@@ -45,7 +46,10 @@ export function inspectHit(scene,hit,mode,getReport){
     const roles={building:'建筑白模构件',water:'水体',terrain:'地形',site:'场地',ground:'地面'};
     title=part?part.name:item.name??item.id;
     definition=type==='gate'?'沿街入口 · '+name(item.id):part?(roles[part.role]??part.role)+' · '+name(item.id):road?'路网中的道路地块':item.use??item.classification?.category??'场地';
-    if(item.classification)definition+=' · '+[item.classification.category,item.classification.space,item.classification.design].filter(Boolean).join(' / ');
+    if(item.classification){
+      const c=item.classification,design=designPath({value:c.design,subtype:c.designSubtype,detail:c.designDetail});
+      definition+=' · '+[c.category,c.space,design].filter(Boolean).join(' / ');
+    }
   }else return;
   for(const k of [mode,...kinds].filter((v,i,a)=>v&&a.indexOf(v)===i)){
     const r=getReport(k);
@@ -70,5 +74,5 @@ export function inspectHit(scene,hit,mode,getReport){
       if(related.length&&type!=='cover')add(k,related.slice(0,3).map(coverText).join('；')+(related.length>3?'。共 '+related.length+' 组关系，完整结果见关系 JSON。':''));
     }
   }
-  return {title,definition,sections,ids:[...ids],item};
+  return {title,definition,sections,ids:[...ids],item,member:part};
 }

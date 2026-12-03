@@ -5,7 +5,7 @@ import {run,status,review,exportJob} from '../src/workflow.js';
 import {inspect} from '../src/inspect.js';
 import {assemble} from '../src/assemble.js';
 import {platformSkill} from '../src/platform-skills.js';
-import {attachPresets} from '../src/preset-intake.js';
+import {attachPresets,loadCityPresetPacks} from '../src/preset-intake.js';
 import readline from 'node:readline/promises';
 import {manageClassification} from '../src/classification-host.js';
 import {serveClassification,openReviewWindow} from '../src/classification-server.js';
@@ -47,9 +47,16 @@ import {fileURLToPath} from 'node:url';
 if(process.argv[1]&&fs.realpathSync(process.argv[1])===fs.realpathSync(fileURLToPath(import.meta.url))){
   try{const [command,...args]=process.argv.slice(2);
     if(command==='example'){const out=parse(args).out??'quay.json';fs.copyFileSync(new URL('../examples/quay.json',import.meta.url),out,fs.constants.COPYFILE_EXCL);console.log(JSON.stringify({input:path.resolve(out)}));}
+    else if(command==='preset_packs'){
+      const options=parse(args),result=loadCityPresetPacks(options),json=JSON.stringify(result,null,2);
+      if(options.out)fs.writeFileSync(options.out,json+'\n',{flag:'wx'});
+      else console.log(json);
+    }
     else if(!command||['--help','help'].includes(command))console.log([
       'map-edit-assist example --out suzhou.json',
       'map-edit-assist attach_presets --input MAP --expected-revision BASE --next-revision NEXT --pack CITY.json [--pack DESIGN.json] --out NEW.json',
+      'map-edit-assist preset_packs --city-catalog SKILL_OR_JSON --city CITY [--out PRESETS.json]',
+      'map-edit-assist attach_presets --input MAP --city-catalog SKILL_OR_JSON [--city CITY] --expected-revision BASE --next-revision NEXT --out NEW.json',
       'map-edit-assist platform_skill --action describe|context|propose [--input SNAPSHOT] [--skill-id ID] [--parcels A,B] [--result RESULT --next-revision REV]',
       'map-edit-assist assemble --project PROJECT --inventory ROWS [--plan PLAN] [--scene SCENE] [--layout preserve|grid] --out INPUT [--draft INTAKE.html]',
       'map-edit-assist run --input INPUT --job JOB [--mode manual|ai_managed|rules] [--until STAGE] [--parcels ID,ID] [--analyses KIND,KIND] [--view FILE] [--expected-revision REV] [--online] [--research-with codex]',

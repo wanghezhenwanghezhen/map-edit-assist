@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 const source=name=>fs.readFileSync(new URL(name,import.meta.url),'utf8');
-export const classClient=()=>source('classification-client.js').replace(/^export /gm,'');
+export const classClient=()=>['classification-orientation.js','classification-client.js'].map(name=>source(name).replace(/^export /gm,'')).join('\n');
 export const classCSS=()=>source('classification.css');
 export function reviewPage(board,{live=false}={}){
   const payload=JSON.stringify(board).replace(/</g,'\\u003c');

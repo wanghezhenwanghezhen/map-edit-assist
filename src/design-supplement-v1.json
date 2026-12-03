@@ -1,0 +1,618 @@
+{
+  "id": "design-supplement",
+  "version": "1.0.0",
+  "kind": "design",
+  "title": "通用设计补充",
+  "origin": "项目设计词表 · 1.0.0",
+  "sources": [],
+  "terms": [
+    {
+      "id": "far-high",
+      "dimension": "开发强度",
+      "definition": "同口径比较，计容建筑面积与用地面积之比较高。",
+      "applicableEntityKinds": [
+        "建设地块"
+      ],
+      "conflictsWith": [
+        "far-low"
+      ],
+      "notes": {
+        "control_target": "建设地块",
+        "control_scope": "用地红线内的计容总量",
+        "control_effect": "注明比较基准和面积口径；没有面积数据时仅记录设计目标。",
+        "control_weight": "次要控制",
+        "sources": [],
+        "origin": "项目设计词表 · 1.0.0"
+      },
+      "sourceIds": [],
+      "label": "容积率高",
+      "guidance": "注明比较基准和面积口径；没有面积数据时仅记录设计目标。"
+    },
+    {
+      "id": "far-low",
+      "dimension": "开发强度",
+      "definition": "同口径比较，计容建筑面积与用地面积之比较低。",
+      "applicableEntityKinds": [
+        "建设地块"
+      ],
+      "conflictsWith": [
+        "far-high"
+      ],
+      "notes": {
+        "control_target": "建设地块",
+        "control_scope": "用地红线内的计容总量",
+        "control_effect": "按给定尺度控制总量和留空，记录参照范围及计算口径。",
+        "control_weight": "次要控制",
+        "sources": [],
+        "origin": "项目设计词表 · 1.0.0"
+      },
+      "sourceIds": [],
+      "label": "容积率低",
+      "guidance": "按给定尺度控制总量和留空，记录参照范围及计算口径。"
+    },
+    {
+      "id": "stepped-massing",
+      "dimension": "体量与形态",
+      "definition": "上层相对下层逐级后退。",
+      "applicableEntityKinds": [
+        "建筑主体"
+      ],
+      "notes": {
+        "control_target": "建筑主体",
+        "control_scope": "逐层外轮廓",
+        "control_effect": "在指定一侧标出各层退距及形成的露台。",
+        "control_weight": "次要控制",
+        "sources": [],
+        "origin": "项目设计词表 · 1.0.0"
+      },
+      "sourceIds": [],
+      "label": "退台式",
+      "guidance": "在指定一侧标出各层退距及形成的露台。"
+    },
+    {
+      "id": "cantilevered",
+      "dimension": "屋顶与结构",
+      "definition": "部分体量外伸，外伸端下方留空。",
+      "applicableEntityKinds": [
+        "建筑主体"
+      ],
+      "notes": {
+        "control_target": "建筑主体",
+        "control_scope": "悬出体量及支承位置",
+        "control_effect": "明确支承线和外伸段，复核下方通行及视线。",
+        "control_weight": "次要控制",
+        "sources": [],
+        "origin": "项目设计词表 · 1.0.0"
+      },
+      "sourceIds": [],
+      "label": "悬挑式",
+      "guidance": "明确支承线和外伸段，复核下方通行及视线。"
+    },
+    {
+      "id": "enclosure",
+      "dimension": "空间与流线",
+      "definition": "多个边界面共同界定中央空间。",
+      "applicableEntityKinds": [
+        "建筑组团",
+        "广场空间"
+      ],
+      "notes": {
+        "control_target": "建筑组团",
+        "control_scope": "组团边界和出入口",
+        "control_effect": "先定围合范围和开口，再布置边界体量。",
+        "control_weight": "次要控制",
+        "sources": [],
+        "origin": "项目设计词表 · 1.0.0"
+      },
+      "sourceIds": [],
+      "label": "围合式",
+      "guidance": "先定围合范围和开口，再布置边界体量。"
+    },
+    {
+      "id": "interlocking",
+      "dimension": "体量与形态",
+      "definition": "两个以上可辨体量交叠或相互穿入。",
+      "applicableEntityKinds": [
+        "建筑主体"
+      ],
+      "notes": {
+        "control_target": "建筑主体",
+        "control_scope": "主要体块交接处",
+        "control_effect": "在平剖面标出穿入方向、交叠段和入口。",
+        "control_weight": "次要控制",
+        "sources": [],
+        "origin": "项目设计词表 · 1.0.0"
+      },
+      "sourceIds": [],
+      "label": "穿插式",
+      "guidance": "在平剖面标出穿入方向、交叠段和入口。"
+    },
+    {
+      "id": "twisting",
+      "dimension": "体量与形态",
+      "definition": "楼层或截面沿轴线逐步转动。",
+      "applicableEntityKinds": [
+        "建筑主体"
+      ],
+      "notes": {
+        "control_target": "建筑主体",
+        "control_scope": "体量轴线与截面",
+        "control_effect": "固定起末截面，核对旋转序列与核心部位。",
+        "control_weight": "次要控制",
+        "sources": [],
+        "origin": "项目设计词表 · 1.0.0"
+      },
+      "sourceIds": [],
+      "label": "扭转式",
+      "guidance": "固定起末截面，核对旋转序列与核心部位。"
+    },
+    {
+      "id": "streamlined",
+      "dimension": "体量与形态",
+      "definition": "外轮廓沿主方向连续延伸、顺滑转折。",
+      "applicableEntityKinds": [
+        "建筑主体"
+      ],
+      "notes": {
+        "control_target": "建筑主体",
+        "control_scope": "体块轮廓",
+        "control_effect": "标明主方向和转折节点，保持入口可识别。",
+        "control_weight": "次要控制",
+        "sources": [],
+        "origin": "项目设计词表 · 1.0.0"
+      },
+      "sourceIds": [],
+      "label": "流线型",
+      "guidance": "标明主方向和转折节点，保持入口可识别。"
+    },
+    {
+      "id": "earth-sheltered",
+      "dimension": "屋顶与结构",
+      "definition": "屋面或部分外墙接续覆土地形。",
+      "applicableEntityKinds": [
+        "建筑主体"
+      ],
+      "notes": {
+        "control_target": "建筑主体",
+        "control_scope": "覆土界面与露出部分",
+        "control_effect": "区分建筑与覆土，保留出入口及可见开口。",
+        "control_weight": "次要控制",
+        "sources": [],
+        "origin": "项目设计词表 · 1.0.0"
+      },
+      "sourceIds": [],
+      "label": "覆土式",
+      "guidance": "区分建筑与覆土，保留出入口及可见开口。"
+    },
+    {
+      "id": "elevated",
+      "dimension": "屋顶与结构",
+      "definition": "部分主体由支承构件抬离地面。",
+      "applicableEntityKinds": [
+        "建筑主体"
+      ],
+      "notes": {
+        "control_target": "建筑主体",
+        "control_scope": "落地点、架空层与净空",
+        "control_effect": "在剖面标出承重点与架空高度，核对通行连续性。",
+        "control_weight": "次要控制",
+        "sources": [],
+        "origin": "项目设计词表 · 1.0.0"
+      },
+      "sourceIds": [],
+      "label": "架空式",
+      "guidance": "在剖面标出承重点与架空高度，核对通行连续性。"
+    },
+    {
+      "id": "sunken-space",
+      "dimension": "空间与流线",
+      "definition": "使用空间低于相邻步行或入口标高。",
+      "applicableEntityKinds": [
+        "广场空间",
+        "建筑入口"
+      ],
+      "notes": {
+        "control_target": "广场空间",
+        "control_scope": "下沉空间、入口与地面联系",
+        "control_effect": "标明上下层标高及台阶、坡道或其他连接方式。",
+        "control_weight": "次要控制",
+        "sources": [],
+        "origin": "项目设计词表 · 1.0.0"
+      },
+      "sourceIds": [],
+      "label": "下沉式",
+      "guidance": "标明上下层标高及台阶、坡道或其他连接方式。"
+    },
+    {
+      "id": "bridge-linked",
+      "dimension": "空间与流线",
+      "definition": "用可通行的桥廊跨接两端空间。",
+      "applicableEntityKinds": [
+        "桥梁",
+        "建筑组团"
+      ],
+      "notes": {
+        "control_target": "桥梁",
+        "control_scope": "廊桥与两端接入点",
+        "control_effect": "标出起讫、跨越对象、标高与通道宽度。",
+        "control_weight": "次要控制",
+        "sources": [],
+        "origin": "项目设计词表 · 1.0.0"
+      },
+      "sourceIds": [],
+      "label": "廊桥式",
+      "guidance": "标出起讫、跨越对象、标高与通道宽度。"
+    },
+    {
+      "id": "radial-focus",
+      "dimension": "空间与流线",
+      "definition": "多个单元或路径朝共同中心组织。",
+      "applicableEntityKinds": [
+        "建筑组团",
+        "景观整体"
+      ],
+      "notes": {
+        "control_target": "建筑组团",
+        "control_scope": "中心及周围空间单元",
+        "control_effect": "确定中心功能，再核对各方向的可达性。",
+        "control_weight": "次要控制",
+        "sources": [],
+        "origin": "项目设计词表 · 1.0.0"
+      },
+      "sourceIds": [],
+      "label": "向心式",
+      "guidance": "确定中心功能，再核对各方向的可达性。"
+    },
+    {
+      "id": "fishbone",
+      "dimension": "空间与流线",
+      "definition": "支线分接在一条主要脊线上。",
+      "applicableEntityKinds": [
+        "街网",
+        "路径"
+      ],
+      "notes": {
+        "control_target": "街网",
+        "control_scope": "主脊、支路和接点",
+        "control_effect": "区分主次通道并核对每个接点是否可达。",
+        "control_weight": "次要控制",
+        "sources": [],
+        "origin": "项目设计词表 · 1.0.0"
+      },
+      "sourceIds": [],
+      "label": "鱼骨式",
+      "guidance": "区分主次通道并核对每个接点是否可达。"
+    },
+    {
+      "id": "point-layout",
+      "dimension": "体量与形态",
+      "definition": "单元在场地中以相对独立的点状布置。",
+      "applicableEntityKinds": [
+        "建筑组团",
+        "街坊"
+      ],
+      "notes": {
+        "control_target": "建筑组团",
+        "control_scope": "各单元位置和间距",
+        "control_effect": "标明布点依据，检查每个单元的临路入口。",
+        "control_weight": "次要控制",
+        "sources": [],
+        "origin": "项目设计词表 · 1.0.0"
+      },
+      "sourceIds": [],
+      "label": "点式",
+      "guidance": "标明布点依据，检查每个单元的临路入口。"
+    },
+    {
+      "id": "hardscape",
+      "dimension": "景观与生态",
+      "definition": "以铺装、石材等硬质表面组织室外空间。",
+      "applicableEntityKinds": [
+        "铺装"
+      ],
+      "notes": {
+        "control_target": "铺装",
+        "control_scope": "指定铺装范围",
+        "control_effect": "注明通行边界、接缝和与软质地表的衔接。",
+        "control_weight": "次要控制",
+        "sources": [],
+        "origin": "项目设计词表 · 1.0.0"
+      },
+      "sourceIds": [],
+      "label": "硬质景观",
+      "guidance": "注明通行边界、接缝和与软质地表的衔接。"
+    },
+    {
+      "id": "softscape",
+      "dimension": "景观与生态",
+      "definition": "以植物和可生长地表构成空间。",
+      "applicableEntityKinds": [
+        "绿地"
+      ],
+      "notes": {
+        "control_target": "绿地",
+        "control_scope": "具体绿地与种植边界",
+        "control_effect": "按视线和季节层次配置植物，留出通行范围。",
+        "control_weight": "次要控制",
+        "sources": [],
+        "origin": "项目设计词表 · 1.0.0"
+      },
+      "sourceIds": [],
+      "label": "软质景观",
+      "guidance": "按视线和季节层次配置植物，留出通行范围。"
+    },
+    {
+      "id": "island-chain",
+      "dimension": "空间与流线",
+      "definition": "多个相对独立的节点依次形成链状联系。",
+      "applicableEntityKinds": [
+        "景观整体",
+        "建筑组团"
+      ],
+      "notes": {
+        "control_target": "景观整体",
+        "control_scope": "节点与节点之间的联系",
+        "control_effect": "先标出每个节点，再描述路径或视线连接。",
+        "control_weight": "次要控制",
+        "sources": [],
+        "origin": "项目设计词表 · 1.0.0"
+      },
+      "sourceIds": [],
+      "label": "岛链式",
+      "guidance": "先标出每个节点，再描述路径或视线连接。"
+    },
+    {
+      "id": "terraced-land",
+      "dimension": "景观与生态",
+      "definition": "通过多级平台组织场地高差。",
+      "applicableEntityKinds": [
+        "地形"
+      ],
+      "notes": {
+        "control_target": "地形",
+        "control_scope": "平台、坡坎与垂直联系",
+        "control_effect": "逐级标注平台范围和标高，检查连接路径。",
+        "control_weight": "次要控制",
+        "sources": [],
+        "origin": "项目设计词表 · 1.0.0"
+      },
+      "sourceIds": [],
+      "label": "台地式",
+      "guidance": "逐级标注平台范围和标高，检查连接路径。"
+    },
+    {
+      "id": "geometric",
+      "dimension": "体量与形态",
+      "definition": "以清晰的几何线形或面形组织场地。",
+      "applicableEntityKinds": [
+        "景观整体",
+        "建筑主体"
+      ],
+      "notes": {
+        "control_target": "景观整体",
+        "control_scope": "边界、主轴与分割线",
+        "control_effect": "给出生成图形及其定位基准，核对实际使用空间。",
+        "control_weight": "次要控制",
+        "sources": [],
+        "origin": "项目设计词表 · 1.0.0"
+      },
+      "sourceIds": [],
+      "label": "几何式",
+      "guidance": "给出生成图形及其定位基准，核对实际使用空间。"
+    },
+    {
+      "id": "depressed-grade",
+      "dimension": "景观与生态",
+      "definition": "局部地表相对周边降低形成凹地。",
+      "applicableEntityKinds": [
+        "地形"
+      ],
+      "notes": {
+        "control_target": "地形",
+        "control_scope": "凹地边缘、低点与溢流边界",
+        "control_effect": "标出周边、低点和坡向；需要排水时另据工程资料核对。",
+        "control_weight": "次要控制",
+        "sources": [],
+        "origin": "项目设计词表 · 1.0.0"
+      },
+      "sourceIds": [],
+      "label": "下凹式",
+      "guidance": "标出周边、低点和坡向；需要排水时另据工程资料核对。"
+    },
+    {
+      "id": "winding",
+      "dimension": "空间与流线",
+      "definition": "路径由连续的方向转换组织行进体验。",
+      "applicableEntityKinds": [
+        "路径",
+        "街网"
+      ],
+      "notes": {
+        "control_target": "路径",
+        "control_scope": "路径中心线和转折点",
+        "control_effect": "明确首尾、转向和视线转换，保持净宽。",
+        "control_weight": "次要控制",
+        "sources": [],
+        "origin": "项目设计词表 · 1.0.0"
+      },
+      "sourceIds": [],
+      "label": "曲折式",
+      "guidance": "明确首尾、转向和视线转换，保持净宽。"
+    },
+    {
+      "id": "skywalk",
+      "dimension": "空间与流线",
+      "definition": "高于地面的连续步行联系。",
+      "applicableEntityKinds": [
+        "路径"
+      ],
+      "notes": {
+        "control_target": "路径",
+        "control_scope": "步道、接入口及上下联系",
+        "control_effect": "在剖面标出标高、支持点和进出口。",
+        "control_weight": "次要控制",
+        "sources": [],
+        "origin": "项目设计词表 · 1.0.0"
+      },
+      "sourceIds": [],
+      "label": "空中步道",
+      "guidance": "在剖面标出标高、支持点和进出口。"
+    },
+    {
+      "id": "pocket-park",
+      "dimension": "景观与生态",
+      "definition": "在紧凑街区用地中设置邻里可进入的小型公园。",
+      "applicableEntityKinds": [
+        "景观整体"
+      ],
+      "notes": {
+        "control_target": "景观整体",
+        "control_scope": "明确边界的小型公共开放空间",
+        "control_effect": "根据周边人流安排入口、休息和种植。",
+        "control_weight": "次要控制",
+        "sources": [],
+        "origin": "项目设计词表 · 1.0.0"
+      },
+      "sourceIds": [],
+      "label": "口袋公园",
+      "guidance": "根据周边人流安排入口、休息和种植。"
+    },
+    {
+      "id": "waterfront",
+      "dimension": "景观与生态",
+      "definition": "沿水岸组织活动和观看水面的空间。",
+      "applicableEntityKinds": [
+        "景观整体",
+        "路径"
+      ],
+      "notes": {
+        "control_target": "景观整体",
+        "control_scope": "岸线与滨水活动带",
+        "control_effect": "标明水陆交界、岸边路径和通往街区的入口。",
+        "control_weight": "次要控制",
+        "sources": [],
+        "origin": "项目设计词表 · 1.0.0"
+      },
+      "sourceIds": [],
+      "label": "滨水空间",
+      "guidance": "标明水陆交界、岸边路径和通往街区的入口。"
+    },
+    {
+      "id": "transit-community",
+      "dimension": "空间与流线",
+      "definition": "围绕公共交通站点组织步行可达的社区用地和功能。",
+      "applicableEntityKinds": [
+        "街坊"
+      ],
+      "notes": {
+        "control_target": "街坊",
+        "control_scope": "站点及具有可达联系的街坊",
+        "control_effect": "以真实或规划站点定位，核对步行路网及功能分布。",
+        "control_weight": "次要控制",
+        "sources": [],
+        "origin": "项目设计词表 · 1.0.0"
+      },
+      "sourceIds": [],
+      "label": "TOD社区",
+      "guidance": "以真实或规划站点定位，核对步行路网及功能分布。"
+    },
+    {
+      "id": "mixed-use",
+      "dimension": "空间与流线",
+      "definition": "在一栋建筑或相连设施中组合多种使用功能。",
+      "applicableEntityKinds": [
+        "建筑主体",
+        "建筑组团"
+      ],
+      "notes": {
+        "control_target": "建筑主体",
+        "control_scope": "各功能分区及共用设施",
+        "control_effect": "逐项注明用途，区分共享和独立出入口。",
+        "control_weight": "次要控制",
+        "sources": [],
+        "origin": "项目设计词表 · 1.0.0"
+      },
+      "sourceIds": [],
+      "label": "综合体",
+      "guidance": "逐项注明用途，区分共享和独立出入口。"
+    },
+    {
+      "id": "vertical-greening",
+      "dimension": "景观与生态",
+      "definition": "将植物布置在竖向界面或多层种植构件上。",
+      "applicableEntityKinds": [
+        "建筑立面",
+        "构筑物"
+      ],
+      "notes": {
+        "control_target": "建筑立面",
+        "control_scope": "明确可种植的立面或构架",
+        "control_effect": "标注种植面、攀附或支承位置及养护路径。",
+        "control_weight": "次要控制",
+        "sources": [],
+        "origin": "项目设计词表 · 1.0.0"
+      },
+      "sourceIds": [],
+      "label": "立体绿化",
+      "guidance": "标注种植面、攀附或支承位置及养护路径。"
+    },
+    {
+      "id": "transition-space",
+      "dimension": "空间与流线",
+      "definition": "在两个功能或环境之间提供中间空间。",
+      "applicableEntityKinds": [
+        "建筑入口",
+        "广场空间"
+      ],
+      "notes": {
+        "control_target": "建筑入口",
+        "control_scope": "指定入口及两侧界面",
+        "control_effect": "说明连接哪两个空间，核对开闭关系与通行。",
+        "control_weight": "次要控制",
+        "sources": [],
+        "origin": "项目设计词表 · 1.0.0"
+      },
+      "sourceIds": [],
+      "label": "过渡空间",
+      "guidance": "说明连接哪两个空间，核对开闭关系与通行。"
+    },
+    {
+      "id": "site-structure",
+      "dimension": "装饰与细节",
+      "definition": "在指定部位设置承担特定功能的非建筑主体设施。",
+      "applicableEntityKinds": [
+        "构筑物"
+      ],
+      "notes": {
+        "control_target": "构筑物",
+        "control_scope": "单个具名构筑物及其基础",
+        "control_effect": "注明其用途、接地边界和与周边主体的关系。",
+        "control_weight": "次要控制",
+        "sources": [],
+        "origin": "项目设计词表 · 1.0.0"
+      },
+      "sourceIds": [],
+      "label": "构筑物",
+      "guidance": "注明其用途、接地边界和与周边主体的关系。"
+    },
+    {
+      "id": "microtopography",
+      "dimension": "景观与生态",
+      "definition": "以小尺度地面起伏调整局部空间。",
+      "applicableEntityKinds": [
+        "地形"
+      ],
+      "notes": {
+        "control_target": "地形",
+        "control_scope": "选定的地面范围",
+        "control_effect": "标出基准面、局部高低点和与路径衔接的标高。",
+        "control_weight": "次要控制",
+        "sources": [],
+        "origin": "项目设计词表 · 1.0.0"
+      },
+      "sourceIds": [],
+      "label": "微地形塑造",
+      "guidance": "标出基准面、局部高低点和与路径衔接的标高。"
+    }
+  ]
+}

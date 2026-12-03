@@ -16,7 +16,7 @@ export function mountClassification(board,trigger,{autoOpen=false,submit}={}) {
   const footer=make('div',null,{class:'class-footer'});footer.append(actor,confirmation,send,msg);
   const guide=make('details');guide.append(make('summary','主取向、细分、辅助取向和影响元素有什么区别？'));
   guide.append(make('p','主取向描述整体，细分说明这一取向的具体类型。辅助取向用于另一处有独立依据的实体或部位。影响元素记录可辨认的设计借鉴。'),
-    make('p','例如，改造项目保留了一座有据可查的旧殿，可在旧殿的辅助取向下填“古建 › 中国古建”。当代展馆借鉴传统坡顶时，可在屋面的影响元素中记录来源。'));
+    make('p','改造项目保留旧殿时，可据其年代与形制填写“历史建筑 › 中国古建”。现代建筑的具体风格、参数化设计，以及景观中的自然景观，可写在主取向细分中。传统坡顶对当代展馆的影响可注明部位和出处。'));
   form.append(toolbar,summary,guide,mode,entries,footer);dialog.append(form);document.body.append(dialog);
   close.onclick=()=>dialog.close();
   const canEdit=board.state!=='awaiting_research';
@@ -39,10 +39,18 @@ export function mountClassification(board,trigger,{autoOpen=false,submit}={}) {
       const wrap=make('div',null,{class:'class-rel'}),label=input('名称',v.value),detail=input('下级细分',v.detail),part=input('作用部位',v.part),reason=input('判断依据',v.reason);
       const remove=make('button','移除',{type:'button'});wrap.append(label.wrap);if(field==='secondary')wrap.append(detail.wrap);
       wrap.append(part.wrap,reason.wrap,remove);box.insertBefore(wrap,add);
-      const rec={wrap,label,detail,part,reason};rows.push(rec);remove.onclick=()=>{wrap.remove();};
+      const rec={wrap,label,detail,part,reason,original:v};rows.push(rec);remove.onclick=()=>{wrap.remove();};
     }
     for(const v of initial??[])line(v);add.onclick=()=>line();
-    return {box,read:()=>rows.filter(r=>r.wrap.isConnected).map(r=>({value:r.label.node.value.trim(),part:r.part.node.value.trim(),reason:r.reason.node.value.trim(),...(field==='secondary'&&r.detail.node.value.trim()?{detail:r.detail.node.value.trim()}:{})}))};
+    return {box,read:()=>rows.filter(r=>r.wrap.isConnected).map(r=>{
+      const claim={value:r.label.node.value.trim(),part:r.part.node.value.trim(),reason:r.reason.node.value.trim()};
+      if(field==='secondary'){
+        const detail=r.detail.node.value.trim();if(detail)claim.detail=detail;
+        if(r.original.value===claim.value&&r.original.subtype&&detail===r.original.detail)claim.subtype=r.original.subtype;
+      }
+      if(['value','part','reason','detail'].every(key=>claim[key]===r.original[key]))claim.sourceIds=r.original.sourceIds;
+      return claim;
+    })};
   }
   function render(){
     if(initialized)return;initialized=true;
@@ -52,15 +60,15 @@ export function mountClassification(board,trigger,{autoOpen=false,submit}={}) {
       if(row.subject!==row.name)card.append(make('p','现实参照：'+row.subject));
       const editors={};controls.push({row,editors});
       for(const a of board.axes){
-        const v=row.axes[a.axis],unresolved=v.status==='unresolved';
+        const v=a.axis==='design'?normalizeDesignClaim(row.axes.design):row.axes[a.axis],unresolved=v.status==='unresolved';
         const head=make('h4',a.label+' · '+(v.value==='unknown'?'待核':v.value));card.append(head);
         card.append(make('p',a.question));if(v.landmarkRole)card.append(make('p','现实识别范围：'+v.landmarkRole.scope+' · '+v.landmarkRole.reason));
         if(v.status==='supported'&&row.researcher)card.append(make('small','研究记录：'+row.researcher));
         const t=v.status==='supported'?'有据判断':v.status==='human'?'人工判断':v.status==='human_deferred'?'人工保留未知':'待补依据';
         card.append(make('p',t+' · '+v.reason));if(v.reference)card.append(make('p','人审依据：'+v.reference));
-        if(v.detail)card.append(make('p','主取向细分：'+v.detail));
+        if(v.detail||v.subtype)card.append(make('p','主取向细分：'+[...new Set([v.subtype,v.detail].filter(Boolean))].join(' › ')));
         for(const [k,label] of [['secondary','辅助取向'],['influences','影响元素']])for(const rel of v[k]??[]){
-          card.append(make('p',label+'：'+[rel.value,rel.detail].filter(Boolean).join(' › ')+' · '+rel.part+' · '+rel.reason));
+          card.append(make('p',label+'：'+(k==='secondary'?designPath(rel):rel.value)+' · '+rel.part+' · '+rel.reason));
           sources(card,row.sources,rel.sourceIds);
         }
         sources(card,row.sources,v.sourceIds??[]);
@@ -69,7 +77,9 @@ export function mountClassification(board,trigger,{autoOpen=false,submit}={}) {
         const toggle=make('label');toggle.append(chosen,unresolved?'处理此项':'更正此项');card.append(toggle);
         const panel=make('div',null,{class:'class-editor'}),value=input('分类结论',v.value==='unknown'?'':v.value);
         if(row.vocabulary?.[a.axis]?.length){
-          const list=make('datalist',null,{id:'values-'+controls.length+'-'+a.axis});for(const word of row.vocabulary[a.axis])list.append(make('option',null,{value:word}));
+          const list=make('datalist',null,{id:'values-'+controls.length+'-'+a.axis});
+          const values=a.axis==='design'?designVocabulary(row.vocabulary.design):row.vocabulary[a.axis];
+          for(const word of values)list.append(make('option',null,{value:word}));
           value.wrap.append(list);value.node.setAttribute('list',list.id);
         }
         const reason=input('理由','',true),ref=input('现实来源或现场观察记录','',true),defer=make('input',null,{type:'checkbox'}),lab=make('label');
@@ -103,7 +113,11 @@ export function mountClassification(board,trigger,{autoOpen=false,submit}={}) {
           if(!reason||(!e.defer.checked&&(!reference||!value)))throw Error(row.name+'：请填写判断、理由和现实来源，或选择保留未知并说明原因。');
           const d=e.defer.checked?{defer:true,reason}:{value,reason,reference,claim:{}};
           if(!d.defer&&axis==='category'&&/地标|landmark/i.test(value))d.claim.landmarkRole={scope:e.scope.node.value.trim(),reason,sourceIds:['human-reference']};
-          if(!d.defer&&axis==='design')d.claim={detail:e.detail.node.value.trim()||undefined,secondary:e.secondary.read(),influences:e.influences.read()};
+          if(!d.defer&&axis==='design'){
+            const original=normalizeDesignClaim(row.axes.design),detail=e.detail.node.value.trim();
+            const subtype=canonicalDesign(value)===original.value&&detail===original.detail?original.subtype:null;
+            d.claim={detail:detail||undefined,subtype:subtype??null,secondary:e.secondary.read(),influences:e.influences.read()};
+          }
           axes[axis]=d;
         }
         if(Object.keys(axes).length)records.push({id:row.id,axes,confirmFollowing:confirm.checked});

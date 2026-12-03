@@ -1,9 +1,1643 @@
 {
-  "mapMeta": {"city":"苏州","example":true,"partial":true,"updatedAt":"2026-12-02"},
+  "mapMeta": {"city":"苏州","example":true,"partial":true,"updatedAt":"2026-12-03"},
+  "designPresets": [
+    {
+      "id": "city-u82cf-5dde",
+      "version": "1.0.0",
+      "kind": "city",
+      "city": "苏州",
+      "title": "苏州城市特色",
+      "provenance": {
+        "schema": "urban-form-keywords/city/5",
+        "version": "1.0.0",
+        "city": "苏州",
+        "rulesSha256": "befea51422bca47f503f78014a46607ca38412f5afe85d8e1b3196adffdfa430",
+        "region": "江苏省（增补地级市）",
+        "group": "中国",
+        "recordSha256": "c93ff2869a116a646dc2e103390f327487ada668af3d6ae345e265a545a95323"
+      },
+      "sources": [
+        {
+          "id": "r0",
+          "title": "联合国教科文组织世界遗产中心｜苏州古典园林",
+          "url": "https://whc.unesco.org/en/list/813/"
+        },
+        {
+          "id": "r1",
+          "title": "苏州市水务局｜第四站：平江路—姑苏区",
+          "url": "https://water.suzhou.gov.cn/slj/gsq/202512/f62cb034b64749a780f78ca7a50f824a.shtml"
+        },
+        {
+          "id": "s2",
+          "title": "苏州市人民政府｜苏州市江南水乡古镇保护办法",
+          "url": "https://www.suzhou.gov.cn/szsrmzf/szfgzk/202111/cf6fb75726894438becc23c82bcc6a70/files/8a315daa862d47d5845bfc1ae5ef298d.pdf#page=5"
+        },
+        {
+          "id": "gazetteer-bridges",
+          "title": "苏州市地方志《平江路上古桥趣闻知多少》",
+          "url": "https://dfzb.suzhou.gov.cn/dfzb/fzxh/200912/172b306a013345eda47bec40af6fd85b.shtml"
+        },
+        {
+          "id": "s25",
+          "title": "苏州市政府｜大运河世界文化遗产要素类型表（附录3）",
+          "url": "https://www.suzhou.gov.cn/szsrmzf/szfgfxwjk/202211/58cb8e72491245deb38e451b414d398a/files/6c61a9acd9b040349a2590ef9115a059.pdf#page=19"
+        },
+        {
+          "id": "s23",
+          "title": "苏州市人民政府关于公布苏州市第八批文物保护单位保护范围及建设控制地带和第五批控制保护建筑保护范围及风貌协调保护区的通知(苏府〔2021〕16号) - 苏州市人民政府",
+          "url": "https://www.suzhou.gov.cn/szsrmzf/gbqtwj/202104/b3f0e1ec43ce45469e5c1ef805f1a245.shtml"
+        },
+        {
+          "id": "s22",
+          "title": "苏州市人民代表大会常务委员会关于修改《苏州市古建筑保护条例》等三件地方性法规的决定 - 苏州市人民政府",
+          "url": "https://www.suzhou.gov.cn/szsrmzf/gbdfxfg/202212/4c8e13b3dbcc4c3586ee65f9eb1fc058.shtml"
+        },
+        {
+          "id": "water-pingjiang",
+          "title": "苏州市水务局《第四站：平江路》",
+          "url": "https://water.suzhou.gov.cn/slj/gsq/202512/f62cb034b64749a780f78ca7a50f824a.shtml"
+        },
+        {
+          "id": "gazetteer-canal",
+          "title": "苏州市方志馆《探寻方志中的“运河十景”》平江古巷段",
+          "url": "https://dfzb.suzhou.gov.cn/dfzb/szdq/202109/c4b0ffee88744ab3a80a643f25fca382.shtml"
+        },
+        {
+          "id": "garden-architecture",
+          "title": "苏州市园林和绿化管理局《建筑》",
+          "url": "https://ylj.suzhou.gov.cn/szsylj/ylys/201903/484421d38f504f5787a8f307925e3ad7.shtml"
+        },
+        {
+          "id": "lion-grove",
+          "title": "苏州市园林和绿化管理局《狮子林》",
+          "url": "https://ylj.suzhou.gov.cn/szsylj/sjyc/201905/767dcf47765b40549969f1a6989c689c.shtml"
+        },
+        {
+          "id": "garden-rockwork",
+          "title": "苏州市园林和绿化管理局《叠山》",
+          "url": "https://ylj.suzhou.gov.cn/szsylj/ylys/201903/0306817832f64a68bfd66c830d1ff994.shtml"
+        },
+        {
+          "id": "humble-administrator",
+          "title": "苏州市园林和绿化管理局《拙政园》",
+          "url": "https://ylj.suzhou.gov.cn/szsylj/sjyc/201905/c1df393edc8745abb20e8a9bd5525782.shtml"
+        },
+        {
+          "id": "garden-water",
+          "title": "苏州市园林和绿化管理局《理水》",
+          "url": "https://ylj.suzhou.gov.cn/szsylj/ylys/201903/df5a3bf3bdbd49b0b787076f355b1074.shtml"
+        },
+        {
+          "id": "museum-building",
+          "title": "苏州博物馆《苏博建筑》：馆舍、屋面和采光",
+          "url": "https://dx.szmuseum.com/views/NewsDetails.aspx?guid=b217b8f4-9ae5-492d-b21e-334d72367947"
+        },
+        {
+          "id": "museum-garden",
+          "title": "苏州博物馆《苏博建筑》：主庭院与片石假山",
+          "url": "https://dx.szmuseum.com/views/NewsDetails.aspx?guid=349a54de-f3f5-41bc-b86d-7c3488d3c0d6"
+        },
+        {
+          "id": "s24",
+          "title": "苏州市人民政府关于公布苏州市第八批文物保护单位和第五批控制保护建筑的通知（苏府〔2019〕71号） - 苏州市人民政府",
+          "url": "https://www.suzhou.gov.cn/szsrmzf/gbqtwj/202206/6461ef832f964a1ba6023a3de5db8875.shtml"
+        },
+        {
+          "id": "s34",
+          "title": "苏州市洞庭山碧螺春茶保护条例 - 苏州市人民政府",
+          "url": "https://www.suzhou.gov.cn/szsrmzf/gbdfxfg/202403/4633ff414f894d119221022e55ba44a9.shtml"
+        },
+        {
+          "id": "s36",
+          "title": "苏州市行政规范性文件 市政府关于印发苏州市洞庭山碧螺春茶基地 保护管理办法的通知 （2025 年6",
+          "url": "https://www.suzhou.gov.cn/szsrmzf/szfgfxwjk/202507/3ff398f1f51243b38806d8328f9b085b/files/def53b53b07346cfaf540735f5c77406.pdf#page=5"
+        },
+        {
+          "id": "src-24d92d7ae0ad142c",
+          "title": "苏州市园林和绿化管理局 · 拙政园",
+          "url": "https://ylj.suzhou.gov.cn/szsylj/sjyc/201905/c1df393edc8745abb20e8a9bd5525782.shtml"
+        },
+        {
+          "id": "src-1bd5ac01b79e031e",
+          "title": "部门概况",
+          "url": "https://www.suda.edu.cn/xxgk/bmxx/031/201008/8F068B8E-9EA1-4BB1-B29B-5E9D3DC9AD20.html"
+        },
+        {
+          "id": "src-960e8328492ac264",
+          "title": "国务院 · 第八批全国重点文物保护单位名单",
+          "url": "https://www.forestry.gov.cn/main/4815/20191016/173000319923859.html"
+        },
+        {
+          "id": "src-b747a881c774c84d",
+          "title": "国务院关于苏州市国土空间总体规划的批复",
+          "url": "https://app.www.gov.cn/govdata/gov/202501/16/523727/article.html"
+        }
+      ],
+      "terms": [
+        {
+          "id": "dir-construction",
+          "keyword": "地方营造体系",
+          "group": "历史建筑",
+          "origin": "共用选项",
+          "orientations": [
+            "历史建筑"
+          ],
+          "basis": "辨认地方材料、受力体系与构件连接。",
+          "applicableEntityKinds": [
+            "建筑主体",
+            "建筑组团",
+            "桥梁",
+            "构筑物",
+            "木构架"
+          ],
+          "status": "有城市参考",
+          "referenceIds": [
+            "p-f2616c3f10c89c0c"
+          ],
+          "sourceIds": [
+            "gazetteer-bridges"
+          ],
+          "label": "地方营造体系",
+          "definition": "辨认地方材料、受力体系与构件连接。",
+          "guidance": "按当前建筑或地块的实例证据选用，记录所指对象、部位和依据。"
+        },
+        {
+          "id": "dir-traditional-type",
+          "keyword": "传统建筑类型",
+          "group": "历史建筑",
+          "origin": "共用选项",
+          "orientations": [
+            "历史建筑"
+          ],
+          "basis": "按平面组织、使用和构造辨认实际住宅或公共建筑类型。",
+          "applicableEntityKinds": [
+            "建筑主体",
+            "建筑组团"
+          ],
+          "status": "有城市参考",
+          "referenceIds": [
+            "p-c78310d1e1d86719"
+          ],
+          "sourceIds": [
+            "s23"
+          ],
+          "label": "传统建筑类型",
+          "definition": "按平面组织、使用和构造辨认实际住宅或公共建筑类型。",
+          "guidance": "按当前建筑或地块的实例证据选用，记录所指对象、部位和依据。"
+        },
+        {
+          "id": "historic-remains",
+          "keyword": "遗址",
+          "group": "历史建筑",
+          "origin": "共用选项",
+          "orientations": [
+            "历史建筑"
+          ],
+          "basis": "按遗存范围、现存与推定部分分别记录。",
+          "applicableEntityKinds": [
+            "建筑主体",
+            "建筑组团",
+            "桥梁",
+            "构筑物",
+            "遗址本体"
+          ],
+          "status": "暂无资料",
+          "referenceIds": [],
+          "sourceIds": [],
+          "label": "遗址",
+          "definition": "按遗存范围、现存与推定部分分别记录。",
+          "guidance": "按当前建筑或地块的实例证据选用，记录所指对象、部位和依据。"
+        },
+        {
+          "id": "topic-5d52bde654d017b4",
+          "keyword": "明代",
+          "group": "历史建筑",
+          "origin": "历史时期",
+          "orientations": [
+            "历史建筑"
+          ],
+          "basis": "苏州市园林局记载拙政园始建于明代。园内后世重修和分园演变须另核。",
+          "evidenceIds": [
+            "ref-5f6006fdc2aabada"
+          ],
+          "applicableEntityKinds": [
+            "建筑主体",
+            "建筑组团",
+            "桥梁",
+            "构筑物",
+            "遗址本体"
+          ],
+          "status": "有城市参考",
+          "referenceIds": [
+            "ref-5f6006fdc2aabada"
+          ],
+          "sourceIds": [
+            "src-24d92d7ae0ad142c"
+          ],
+          "label": "明代",
+          "definition": "苏州市园林局记载拙政园始建于明代。园内后世重修和分园演变须另核。",
+          "guidance": "按当前建筑或地块的实例证据选用，记录所指对象、部位和依据。"
+        },
+        {
+          "id": "topic-20185f45b9e7b34b",
+          "keyword": "中国·1910年代",
+          "group": "历史建筑",
+          "origin": "历史时期",
+          "orientations": [
+            "历史建筑"
+          ],
+          "basis": "东吴大学图书馆档案记载1913年迁入孙堂，日期指当时已投入使用。",
+          "evidenceIds": [
+            "ref-1fb43c4de2dabda7"
+          ],
+          "applicableEntityKinds": [
+            "建筑主体",
+            "建筑组团",
+            "桥梁",
+            "构筑物",
+            "遗址本体"
+          ],
+          "status": "有城市参考",
+          "referenceIds": [
+            "ref-1fb43c4de2dabda7"
+          ],
+          "sourceIds": [
+            "src-1bd5ac01b79e031e"
+          ],
+          "label": "中国·1910年代",
+          "definition": "东吴大学图书馆档案记载1913年迁入孙堂，日期指当时已投入使用。",
+          "guidance": "按当前建筑或地块的实例证据选用，记录所指对象、部位和依据。"
+        },
+        {
+          "id": "reuse-history",
+          "keyword": "历史建筑改造",
+          "group": "折衷／改造建筑",
+          "origin": "共用选项",
+          "orientations": [
+            "折衷／改造建筑"
+          ],
+          "basis": "确认可保留的历史实物和新增用途。",
+          "applicableEntityKinds": [
+            "建筑主体",
+            "建筑组团"
+          ],
+          "status": "暂无资料",
+          "referenceIds": [],
+          "sourceIds": [],
+          "label": "历史建筑改造",
+          "definition": "确认可保留的历史实物和新增用途。",
+          "guidance": "按当前建筑或地块的实例证据选用，记录所指对象、部位和依据。"
+        },
+        {
+          "id": "eclectic",
+          "keyword": "折衷主义设计",
+          "group": "折衷／改造建筑",
+          "origin": "共用选项",
+          "orientations": [
+            "折衷／改造建筑"
+          ],
+          "basis": "指出取用的不同历史语汇及其组合位置。",
+          "applicableEntityKinds": [
+            "建筑主体",
+            "建筑组团",
+            "建筑立面"
+          ],
+          "status": "暂无资料",
+          "referenceIds": [],
+          "sourceIds": [],
+          "label": "折衷主义设计",
+          "definition": "指出取用的不同历史语汇及其组合位置。",
+          "guidance": "按当前建筑或地块的实例证据选用，记录所指对象、部位和依据。"
+        },
+        {
+          "id": "juxtapose",
+          "keyword": "新旧体量/结构并置",
+          "group": "折衷／改造建筑",
+          "origin": "共用选项",
+          "orientations": [
+            "折衷／改造建筑"
+          ],
+          "basis": "分别标明旧体量、新体量和相接关系。",
+          "applicableEntityKinds": [
+            "建筑主体",
+            "建筑组团",
+            "新旧交接面"
+          ],
+          "status": "暂无资料",
+          "referenceIds": [],
+          "sourceIds": [],
+          "label": "新旧体量/结构并置",
+          "definition": "分别标明旧体量、新体量和相接关系。",
+          "guidance": "按当前建筑或地块的实例证据选用，记录所指对象、部位和依据。"
+        },
+        {
+          "id": "addition",
+          "keyword": "当代加建",
+          "group": "折衷／改造建筑",
+          "origin": "共用选项",
+          "orientations": [
+            "折衷／改造建筑"
+          ],
+          "basis": "标明既有部分、加建范围及出入口关系。",
+          "applicableEntityKinds": [
+            "建筑主体",
+            "建筑组团",
+            "新旧交接面"
+          ],
+          "status": "暂无资料",
+          "referenceIds": [],
+          "sourceIds": [],
+          "label": "当代加建",
+          "definition": "标明既有部分、加建范围及出入口关系。",
+          "guidance": "按当前建筑或地块的实例证据选用，记录所指对象、部位和依据。"
+        },
+        {
+          "id": "modernism",
+          "keyword": "现代主义",
+          "group": "现代建筑",
+          "origin": "共用选项",
+          "orientations": [
+            "现代建筑"
+          ],
+          "basis": "核实体量、结构与空间组织体现的设计思想。",
+          "applicableEntityKinds": [
+            "建筑主体",
+            "建筑组团"
+          ],
+          "status": "暂无资料",
+          "referenceIds": [],
+          "sourceIds": [],
+          "label": "现代主义",
+          "definition": "核实体量、结构与空间组织体现的设计思想。",
+          "guidance": "按当前建筑或地块的实例证据选用，记录所指对象、部位和依据。"
+        },
+        {
+          "id": "international",
+          "keyword": "国际式",
+          "group": "现代建筑",
+          "origin": "共用选项",
+          "orientations": [
+            "现代建筑"
+          ],
+          "basis": "核实形式谱系、体量与围护特征。",
+          "applicableEntityKinds": [
+            "建筑主体",
+            "建筑组团"
+          ],
+          "status": "暂无资料",
+          "referenceIds": [],
+          "sourceIds": [],
+          "label": "国际式",
+          "definition": "核实形式谱系、体量与围护特征。",
+          "guidance": "按当前建筑或地块的实例证据选用，记录所指对象、部位和依据。"
+        },
+        {
+          "id": "brutalism",
+          "keyword": "粗野主义",
+          "group": "现代建筑",
+          "origin": "共用选项",
+          "orientations": [
+            "现代建筑"
+          ],
+          "basis": "核实外露结构、材料表达和体量组织。",
+          "applicableEntityKinds": [
+            "建筑主体",
+            "建筑组团"
+          ],
+          "status": "暂无资料",
+          "referenceIds": [],
+          "sourceIds": [],
+          "label": "粗野主义",
+          "definition": "核实外露结构、材料表达和体量组织。",
+          "guidance": "按当前建筑或地块的实例证据选用，记录所指对象、部位和依据。"
+        },
+        {
+          "id": "postmodernism",
+          "keyword": "后现代主义",
+          "group": "现代建筑",
+          "origin": "共用选项",
+          "orientations": [
+            "现代建筑"
+          ],
+          "basis": "核实历史引用、符号和语境关系。",
+          "applicableEntityKinds": [
+            "建筑主体",
+            "建筑组团"
+          ],
+          "status": "暂无资料",
+          "referenceIds": [],
+          "sourceIds": [],
+          "label": "后现代主义",
+          "definition": "核实历史引用、符号和语境关系。",
+          "guidance": "按当前建筑或地块的实例证据选用，记录所指对象、部位和依据。"
+        },
+        {
+          "id": "high-tech",
+          "keyword": "高技派",
+          "group": "现代建筑",
+          "origin": "共用选项",
+          "orientations": [
+            "现代建筑"
+          ],
+          "basis": "核实外显结构、设备或装配逻辑。",
+          "applicableEntityKinds": [
+            "建筑主体",
+            "建筑组团"
+          ],
+          "status": "暂无资料",
+          "referenceIds": [],
+          "sourceIds": [],
+          "label": "高技派",
+          "definition": "核实外显结构、设备或装配逻辑。",
+          "guidance": "按当前建筑或地块的实例证据选用，记录所指对象、部位和依据。"
+        },
+        {
+          "id": "urban-landscape",
+          "keyword": "城市景观",
+          "group": "景观",
+          "origin": "共用选项",
+          "orientations": [
+            "景观"
+          ],
+          "basis": "说明公共空间及其与城市生活的关系。",
+          "applicableEntityKinds": [
+            "景观整体",
+            "地形",
+            "水体",
+            "绿地",
+            "广场空间",
+            "路径",
+            "铺装",
+            "街网",
+            "景观视轴"
+          ],
+          "status": "有城市参考",
+          "referenceIds": [
+            "p-3561650e2dd5c163",
+            "p-c3c4e029b14770b0"
+          ],
+          "sourceIds": [
+            "r1",
+            "humble-administrator",
+            "garden-water"
+          ],
+          "label": "城市景观",
+          "definition": "说明公共空间及其与城市生活的关系。",
+          "guidance": "按当前建筑或地块的实例证据选用，记录所指对象、部位和依据。"
+        },
+        {
+          "id": "natural-landscape",
+          "keyword": "自然景观",
+          "group": "景观",
+          "origin": "共用选项",
+          "orientations": [
+            "景观"
+          ],
+          "basis": "按实际地貌、水文或生境绑定范围。",
+          "applicableEntityKinds": [
+            "景观整体",
+            "地形",
+            "水体",
+            "绿地"
+          ],
+          "status": "暂无资料",
+          "referenceIds": [],
+          "sourceIds": [],
+          "label": "自然景观",
+          "definition": "按实际地貌、水文或生境绑定范围。",
+          "guidance": "按当前建筑或地块的实例证据选用，记录所指对象、部位和依据。"
+        },
+        {
+          "id": "agricultural-landscape",
+          "keyword": "农业景观",
+          "group": "景观",
+          "origin": "共用选项",
+          "orientations": [
+            "景观"
+          ],
+          "basis": "记录种植、灌溉、畜牧等生产组织与季节。",
+          "applicableEntityKinds": [
+            "景观整体",
+            "地形",
+            "水体",
+            "绿地",
+            "种植床",
+            "灌溉设施"
+          ],
+          "status": "有城市参考",
+          "referenceIds": [
+            "p-0b2cdf35b15f1db0"
+          ],
+          "sourceIds": [
+            "s34",
+            "s36"
+          ],
+          "label": "农业景观",
+          "definition": "记录种植、灌溉、畜牧等生产组织与季节。",
+          "guidance": "按当前建筑或地块的实例证据选用，记录所指对象、部位和依据。"
+        },
+        {
+          "id": "topic-8c4c1593e6e8944c",
+          "keyword": "制造业厂房",
+          "group": "功能建筑",
+          "origin": "城市职能",
+          "orientations": [
+            "功能建筑"
+          ],
+          "basis": "资料所述职能或产业为“全国先进制造业和高新技术产业基地”。据此列入制造业厂房作为制作候选。实施前核实项目地块、实际用途和运营规模。",
+          "evidenceIds": [
+            "ref-5fd795e98421f97a"
+          ],
+          "applicableEntityKinds": [
+            "建筑主体",
+            "建筑组团"
+          ],
+          "scope": "全国先进制造业和高新技术产业基地",
+          "status": "有城市参考",
+          "referenceIds": [
+            "ref-5fd795e98421f97a"
+          ],
+          "sourceIds": [
+            "src-b747a881c774c84d"
+          ],
+          "label": "制造业厂房",
+          "definition": "资料所述职能或产业为“全国先进制造业和高新技术产业基地”。据此列入制造业厂房作为制作候选。实施前核实项目地块、实际用途和运营规模。",
+          "guidance": "按当前建筑或地块的实例证据选用，记录所指对象、部位和依据。"
+        },
+        {
+          "id": "topic-32b2f514ce7935af",
+          "keyword": "物流仓库",
+          "group": "功能建筑",
+          "origin": "城市职能",
+          "orientations": [
+            "功能建筑"
+          ],
+          "basis": "资料所述职能或产业为“综合型现代物流中心”。据此列入物流仓库作为制作候选。实施前核实项目地块、实际用途和运营规模。",
+          "evidenceIds": [
+            "ref-641dbfb5ac4f309c"
+          ],
+          "applicableEntityKinds": [
+            "建筑主体",
+            "建筑组团"
+          ],
+          "scope": "综合型现代物流中心",
+          "status": "有城市参考",
+          "referenceIds": [
+            "ref-641dbfb5ac4f309c"
+          ],
+          "sourceIds": [
+            "src-b747a881c774c84d"
+          ],
+          "label": "物流仓库",
+          "definition": "资料所述职能或产业为“综合型现代物流中心”。据此列入物流仓库作为制作候选。实施前核实项目地块、实际用途和运营规模。",
+          "guidance": "按当前建筑或地块的实例证据选用，记录所指对象、部位和依据。"
+        },
+        {
+          "id": "topic-dfeb394a65e79f6d",
+          "keyword": "宅园建筑",
+          "group": "功能建筑",
+          "origin": "代表片区或行业",
+          "orientations": [
+            "功能建筑"
+          ],
+          "basis": "适用范围依下列片区或行业资料。苏州私园常与居住空间相邻；依世界遗产园林资料核实具体宅园的边界和山水组织。 拙政园等实例以池水、岛岸为组织核心，限水面主导的园景。",
+          "evidenceIds": [
+            "p-ae8c1d36c31bcd9d",
+            "p-c3c4e029b14770b0"
+          ],
+          "applicableEntityKinds": [
+            "建筑主体",
+            "建筑组团"
+          ],
+          "scope": "所引片区与行业类型",
+          "status": "有城市参考",
+          "referenceIds": [
+            "p-ae8c1d36c31bcd9d",
+            "p-c3c4e029b14770b0"
+          ],
+          "sourceIds": [
+            "r0",
+            "humble-administrator",
+            "garden-water"
+          ],
+          "label": "宅园建筑",
+          "definition": "适用范围依下列片区或行业资料。苏州私园常与居住空间相邻；依世界遗产园林资料核实具体宅园的边界和山水组织。 拙政园等实例以池水、岛岸为组织核心，限水面主导的园景。",
+          "guidance": "按当前建筑或地块的实例证据选用，记录所指对象、部位和依据。"
+        }
+      ],
+      "cityReferences": [
+        {
+          "sourceIds": [
+            "r0"
+          ],
+          "directionIds": [],
+          "id": "p-ae8c1d36c31bcd9d",
+          "keyword": "私家宅园",
+          "direction": "自然景观",
+          "status": "有据候选",
+          "basis": "苏州私园常与居住空间相邻；依世界遗产园林资料核实具体宅园的边界和山水组织。",
+          "applicableEntityKinds": [
+            "景观整体"
+          ],
+          "previousVersion": "1.0.0-rc.2"
+        },
+        {
+          "sourceIds": [
+            "r1"
+          ],
+          "directionIds": [
+            "urban-landscape"
+          ],
+          "id": "p-3561650e2dd5c163",
+          "keyword": "水巷",
+          "direction": "自然景观",
+          "status": "有据候选",
+          "basis": "平江片区河街并行，小桥、河埠与巷道相接。",
+          "applicableEntityKinds": [
+            "景观整体",
+            "水体"
+          ],
+          "previousVersion": "1.0.0-rc.2"
+        },
+        {
+          "sourceIds": [
+            "s2"
+          ],
+          "directionIds": [],
+          "id": "p-d2793b00ecb09d05",
+          "keyword": "运河市镇",
+          "direction": "自然景观",
+          "status": "有据候选",
+          "basis": "苏州辖区水乡古镇有专门保护办法，限水运与沿河市街并存的聚落。",
+          "applicableEntityKinds": [
+            "景观整体"
+          ],
+          "previousVersion": "1.0.0-rc.2"
+        },
+        {
+          "sourceIds": [
+            "gazetteer-bridges"
+          ],
+          "directionIds": [
+            "dir-construction"
+          ],
+          "id": "p-f2616c3f10c89c0c",
+          "keyword": "石梁桥",
+          "direction": "古建筑",
+          "status": "有据候选",
+          "basis": "平江多例桥梁调查支持石梁桥类型，拱桥另选。",
+          "applicableEntityKinds": [
+            "桥梁"
+          ],
+          "previousVersion": "1.0.0-rc.2"
+        },
+        {
+          "sourceIds": [
+            "s25"
+          ],
+          "directionIds": [],
+          "id": "p-17213a1d0f42183f",
+          "keyword": "纤道",
+          "direction": "古建筑",
+          "status": "有据候选",
+          "basis": "保护要素名录明确吴江古纤道，限岸侧牵引通行遗存。",
+          "applicableEntityKinds": [
+            "建筑主体",
+            "建筑组团",
+            "构筑物"
+          ],
+          "previousVersion": "1.0.0-rc.2"
+        },
+        {
+          "sourceIds": [
+            "s25"
+          ],
+          "directionIds": [],
+          "id": "p-d0cd3dc2e2123995",
+          "keyword": "水陆城门",
+          "direction": "古建筑",
+          "status": "有据候选",
+          "basis": "盘门为水陆城门实例，适用城河防御建筑，勿泛化至所有城门。",
+          "applicableEntityKinds": [
+            "构筑物"
+          ],
+          "previousVersion": "1.0.0-rc.2"
+        },
+        {
+          "sourceIds": [
+            "s23"
+          ],
+          "directionIds": [
+            "dir-traditional-type"
+          ],
+          "id": "p-c78310d1e1d86719",
+          "keyword": "会馆",
+          "direction": "古建筑",
+          "status": "有据候选",
+          "basis": "山塘汀洲会馆已登记，限客籍商帮会馆。",
+          "applicableEntityKinds": [
+            "建筑主体",
+            "建筑组团"
+          ],
+          "previousVersion": "1.0.0-rc.2"
+        },
+        {
+          "sourceIds": [
+            "s22"
+          ],
+          "directionIds": [],
+          "id": "p-8346a7800cd9be1a",
+          "keyword": "义庄",
+          "direction": "古建筑",
+          "status": "有据候选",
+          "basis": "市古建筑条例将义庄独列为类型，实际地块须有宗族公益供养证据。",
+          "applicableEntityKinds": [
+            "建筑主体",
+            "建筑组团",
+            "构筑物"
+          ],
+          "previousVersion": "1.0.0-rc.2"
+        },
+        {
+          "sourceIds": [
+            "water-pingjiang",
+            "gazetteer-canal"
+          ],
+          "directionIds": [],
+          "id": "p-49717766f5014375",
+          "keyword": "河埠",
+          "direction": "古建筑",
+          "status": "有据候选",
+          "basis": "城内水巷有沿岸水埠与生活取水、上下船节点。",
+          "applicableEntityKinds": [
+            "建筑主体",
+            "建筑组团",
+            "构筑物"
+          ],
+          "previousVersion": "1.0.0-rc.2"
+        },
+        {
+          "sourceIds": [
+            "garden-architecture"
+          ],
+          "directionIds": [],
+          "id": "p-e9a9f9a2dfbc1e4f",
+          "keyword": "水榭",
+          "direction": "古建筑",
+          "status": "有据候选",
+          "basis": "苏州园林部门将临水游赏的水榭独立说明，限江南古典园林内的水缘构筑物。",
+          "applicableEntityKinds": [
+            "建筑主体",
+            "建筑组团",
+            "构筑物"
+          ],
+          "previousVersion": "1.0.0-rc.2"
+        },
+        {
+          "sourceIds": [
+            "lion-grove",
+            "garden-rockwork"
+          ],
+          "directionIds": [],
+          "id": "p-2ded6fd77f955cec",
+          "keyword": "假山园",
+          "direction": "自然景观",
+          "status": "有据候选",
+          "basis": "狮子林等苏州园景以太湖石叠成可游的假山，限山石主导的园景；其石材只在有资料时指定。",
+          "applicableEntityKinds": [
+            "景观整体"
+          ],
+          "previousVersion": "1.0.0-rc.2"
+        },
+        {
+          "sourceIds": [
+            "humble-administrator",
+            "garden-water"
+          ],
+          "directionIds": [
+            "urban-landscape"
+          ],
+          "id": "p-c3c4e029b14770b0",
+          "keyword": "水园",
+          "direction": "自然景观",
+          "status": "有据候选",
+          "basis": "拙政园等实例以池水、岛岸为组织核心，限水面主导的园景。",
+          "applicableEntityKinds": [
+            "景观整体"
+          ],
+          "previousVersion": "1.0.0-rc.2"
+        },
+        {
+          "sourceIds": [
+            "museum-building",
+            "museum-garden"
+          ],
+          "directionIds": [],
+          "id": "p-63a99fe3f53ea216",
+          "keyword": "庭院式博物馆",
+          "direction": "折衷／改造建筑",
+          "status": "拣选方向",
+          "basis": "苏州博物馆提供当代苏式馆舍围绕庭院组织的个案；需补同城其他馆舍平面以考证类型代表性。",
+          "applicableEntityKinds": [
+            "建筑主体",
+            "建筑组团",
+            "构筑物"
+          ],
+          "previousVersion": "1.0.0-rc.2"
+        },
+        {
+          "sourceIds": [
+            "s22"
+          ],
+          "directionIds": [],
+          "id": "p-05cd4ebc454eadd8",
+          "keyword": "多进宅院",
+          "direction": "古建筑",
+          "status": "拣选方向",
+          "basis": "条例证民居类型，需补市域多进宅院的地块实测。",
+          "applicableEntityKinds": [
+            "建筑主体",
+            "建筑组团"
+          ],
+          "previousVersion": "1.0.0-rc.2"
+        },
+        {
+          "sourceIds": [
+            "s24"
+          ],
+          "directionIds": [],
+          "id": "p-de8d503dd4d852d0",
+          "keyword": "织造坊",
+          "direction": "古建筑",
+          "status": "拣选方向",
+          "basis": "从工业与商业遗存清单核传统织造作坊，区分现代纺织厂。",
+          "applicableEntityKinds": [
+            "建筑主体",
+            "建筑组团",
+            "构筑物"
+          ],
+          "previousVersion": "1.0.0-rc.2"
+        },
+        {
+          "sourceIds": [
+            "s24"
+          ],
+          "directionIds": [],
+          "id": "p-fdb32a8d3415f1c3",
+          "keyword": "丝厂",
+          "direction": "折衷／改造建筑",
+          "status": "拣选方向",
+          "basis": "调查苏州原丝厂改成展馆的实例，核定保留的制丝厂房与展陈部分，不能将普通丝绸展馆判作旧厂。",
+          "applicableEntityKinds": [
+            "建筑主体",
+            "建筑组团",
+            "构筑物"
+          ],
+          "previousVersion": "1.0.0-rc.2"
+        },
+        {
+          "sourceIds": [
+            "s24"
+          ],
+          "directionIds": [],
+          "id": "p-07798c1f76aca7ab",
+          "keyword": "戏台",
+          "direction": "古建筑",
+          "status": "拣选方向",
+          "basis": "需补古镇庙台或会馆戏台的地方名录与观演空间。",
+          "applicableEntityKinds": [
+            "建筑主体",
+            "建筑组团",
+            "构筑物"
+          ],
+          "previousVersion": "1.0.0-rc.2"
+        },
+        {
+          "sourceIds": [
+            "s25"
+          ],
+          "directionIds": [],
+          "id": "p-6fad64d51608645e",
+          "keyword": "粮仓",
+          "direction": "古建筑",
+          "status": "拣选方向",
+          "basis": "运河漕运为检索背景，待查具体粮仓仓廒与装卸设施。",
+          "applicableEntityKinds": [
+            "建筑主体",
+            "建筑组团"
+          ],
+          "previousVersion": "1.0.0-rc.2"
+        },
+        {
+          "sourceIds": [
+            "s34",
+            "s36"
+          ],
+          "directionIds": [
+            "agricultural-landscape"
+          ],
+          "id": "p-0b2cdf35b15f1db0",
+          "keyword": "茶果园",
+          "direction": "自然景观",
+          "status": "有据候选",
+          "basis": "市条例将东山镇、金庭镇界定为茶果复合种植区，果树和茶树间作。",
+          "applicableEntityKinds": [
+            "景观整体",
+            "绿地"
+          ],
+          "previousVersion": "1.0.0-rc.2"
+        },
+        {
+          "sourceIds": [
+            "s2",
+            "s25"
+          ],
+          "directionIds": [],
+          "id": "p-8e8fb0d723176d94",
+          "keyword": "圩田",
+          "direction": "自然景观",
+          "status": "拣选方向",
+          "basis": "从水乡古镇及河道保护区另查圩堤、沟渠与农业地块关系。",
+          "applicableEntityKinds": [
+            "景观整体"
+          ],
+          "previousVersion": "1.0.0-rc.2"
+        },
+        {
+          "sourceIds": [
+            "src-24d92d7ae0ad142c"
+          ],
+          "directionIds": [],
+          "id": "ref-5f6006fdc2aabada",
+          "keyword": "明代",
+          "status": "有据候选",
+          "basis": "苏州市园林局记载拙政园始建于明代。园内后世重修和分园演变须另核。"
+        },
+        {
+          "sourceIds": [
+            "src-1bd5ac01b79e031e"
+          ],
+          "directionIds": [],
+          "id": "ref-1fb43c4de2dabda7",
+          "keyword": "中国·1910年代",
+          "status": "有据候选",
+          "basis": "东吴大学图书馆档案记载1913年迁入孙堂，日期指当时已投入使用。"
+        },
+        {
+          "sourceIds": [
+            "src-960e8328492ac264"
+          ],
+          "directionIds": [],
+          "id": "ref-be67dd1aeded1d99",
+          "keyword": "垂虹断桥",
+          "status": "有据候选",
+          "basis": "第八批国保 8-0264-3-067，垂虹断桥（江苏省苏州市吴江区）。名录时代为元明，具体建造、使用和改造日期须再区分。"
+        },
+        {
+          "sourceIds": [
+            "src-b747a881c774c84d"
+          ],
+          "directionIds": [],
+          "id": "ref-5fd795e98421f97a",
+          "keyword": "制造业厂房",
+          "status": "有据候选",
+          "basis": "资料所述职能或产业为“全国先进制造业和高新技术产业基地”。据此列入制造业厂房作为制作候选。实施前核实项目地块、实际用途和运营规模。"
+        },
+        {
+          "sourceIds": [
+            "src-b747a881c774c84d"
+          ],
+          "directionIds": [],
+          "id": "ref-641dbfb5ac4f309c",
+          "keyword": "物流仓库",
+          "status": "有据候选",
+          "basis": "资料所述职能或产业为“综合型现代物流中心”。据此列入物流仓库作为制作候选。实施前核实项目地块、实际用途和运营规模。"
+        }
+      ]
+    },
+    {
+      "id": "design-supplement",
+      "version": "1.0.0",
+      "kind": "design",
+      "title": "通用设计补充",
+      "origin": "项目设计词表 · 1.0.0",
+      "sources": [],
+      "terms": [
+        {
+          "id": "far-high",
+          "dimension": "开发强度",
+          "definition": "同口径比较，计容建筑面积与用地面积之比较高。",
+          "applicableEntityKinds": [
+            "建设地块"
+          ],
+          "conflictsWith": [
+            "far-low"
+          ],
+          "notes": {
+            "control_target": "建设地块",
+            "control_scope": "用地红线内的计容总量",
+            "control_effect": "注明比较基准和面积口径；没有面积数据时仅记录设计目标。",
+            "control_weight": "次要控制",
+            "sources": [],
+            "origin": "项目设计词表 · 1.0.0"
+          },
+          "sourceIds": [],
+          "label": "容积率高",
+          "guidance": "注明比较基准和面积口径；没有面积数据时仅记录设计目标。"
+        },
+        {
+          "id": "far-low",
+          "dimension": "开发强度",
+          "definition": "同口径比较，计容建筑面积与用地面积之比较低。",
+          "applicableEntityKinds": [
+            "建设地块"
+          ],
+          "conflictsWith": [
+            "far-high"
+          ],
+          "notes": {
+            "control_target": "建设地块",
+            "control_scope": "用地红线内的计容总量",
+            "control_effect": "按给定尺度控制总量和留空，记录参照范围及计算口径。",
+            "control_weight": "次要控制",
+            "sources": [],
+            "origin": "项目设计词表 · 1.0.0"
+          },
+          "sourceIds": [],
+          "label": "容积率低",
+          "guidance": "按给定尺度控制总量和留空，记录参照范围及计算口径。"
+        },
+        {
+          "id": "stepped-massing",
+          "dimension": "体量与形态",
+          "definition": "上层相对下层逐级后退。",
+          "applicableEntityKinds": [
+            "建筑主体"
+          ],
+          "notes": {
+            "control_target": "建筑主体",
+            "control_scope": "逐层外轮廓",
+            "control_effect": "在指定一侧标出各层退距及形成的露台。",
+            "control_weight": "次要控制",
+            "sources": [],
+            "origin": "项目设计词表 · 1.0.0"
+          },
+          "sourceIds": [],
+          "label": "退台式",
+          "guidance": "在指定一侧标出各层退距及形成的露台。"
+        },
+        {
+          "id": "cantilevered",
+          "dimension": "屋顶与结构",
+          "definition": "部分体量外伸，外伸端下方留空。",
+          "applicableEntityKinds": [
+            "建筑主体"
+          ],
+          "notes": {
+            "control_target": "建筑主体",
+            "control_scope": "悬出体量及支承位置",
+            "control_effect": "明确支承线和外伸段，复核下方通行及视线。",
+            "control_weight": "次要控制",
+            "sources": [],
+            "origin": "项目设计词表 · 1.0.0"
+          },
+          "sourceIds": [],
+          "label": "悬挑式",
+          "guidance": "明确支承线和外伸段，复核下方通行及视线。"
+        },
+        {
+          "id": "enclosure",
+          "dimension": "空间与流线",
+          "definition": "多个边界面共同界定中央空间。",
+          "applicableEntityKinds": [
+            "建筑组团",
+            "广场空间"
+          ],
+          "notes": {
+            "control_target": "建筑组团",
+            "control_scope": "组团边界和出入口",
+            "control_effect": "先定围合范围和开口，再布置边界体量。",
+            "control_weight": "次要控制",
+            "sources": [],
+            "origin": "项目设计词表 · 1.0.0"
+          },
+          "sourceIds": [],
+          "label": "围合式",
+          "guidance": "先定围合范围和开口，再布置边界体量。"
+        },
+        {
+          "id": "interlocking",
+          "dimension": "体量与形态",
+          "definition": "两个以上可辨体量交叠或相互穿入。",
+          "applicableEntityKinds": [
+            "建筑主体"
+          ],
+          "notes": {
+            "control_target": "建筑主体",
+            "control_scope": "主要体块交接处",
+            "control_effect": "在平剖面标出穿入方向、交叠段和入口。",
+            "control_weight": "次要控制",
+            "sources": [],
+            "origin": "项目设计词表 · 1.0.0"
+          },
+          "sourceIds": [],
+          "label": "穿插式",
+          "guidance": "在平剖面标出穿入方向、交叠段和入口。"
+        },
+        {
+          "id": "twisting",
+          "dimension": "体量与形态",
+          "definition": "楼层或截面沿轴线逐步转动。",
+          "applicableEntityKinds": [
+            "建筑主体"
+          ],
+          "notes": {
+            "control_target": "建筑主体",
+            "control_scope": "体量轴线与截面",
+            "control_effect": "固定起末截面，核对旋转序列与核心部位。",
+            "control_weight": "次要控制",
+            "sources": [],
+            "origin": "项目设计词表 · 1.0.0"
+          },
+          "sourceIds": [],
+          "label": "扭转式",
+          "guidance": "固定起末截面，核对旋转序列与核心部位。"
+        },
+        {
+          "id": "streamlined",
+          "dimension": "体量与形态",
+          "definition": "外轮廓沿主方向连续延伸、顺滑转折。",
+          "applicableEntityKinds": [
+            "建筑主体"
+          ],
+          "notes": {
+            "control_target": "建筑主体",
+            "control_scope": "体块轮廓",
+            "control_effect": "标明主方向和转折节点，保持入口可识别。",
+            "control_weight": "次要控制",
+            "sources": [],
+            "origin": "项目设计词表 · 1.0.0"
+          },
+          "sourceIds": [],
+          "label": "流线型",
+          "guidance": "标明主方向和转折节点，保持入口可识别。"
+        },
+        {
+          "id": "earth-sheltered",
+          "dimension": "屋顶与结构",
+          "definition": "屋面或部分外墙接续覆土地形。",
+          "applicableEntityKinds": [
+            "建筑主体"
+          ],
+          "notes": {
+            "control_target": "建筑主体",
+            "control_scope": "覆土界面与露出部分",
+            "control_effect": "区分建筑与覆土，保留出入口及可见开口。",
+            "control_weight": "次要控制",
+            "sources": [],
+            "origin": "项目设计词表 · 1.0.0"
+          },
+          "sourceIds": [],
+          "label": "覆土式",
+          "guidance": "区分建筑与覆土，保留出入口及可见开口。"
+        },
+        {
+          "id": "elevated",
+          "dimension": "屋顶与结构",
+          "definition": "部分主体由支承构件抬离地面。",
+          "applicableEntityKinds": [
+            "建筑主体"
+          ],
+          "notes": {
+            "control_target": "建筑主体",
+            "control_scope": "落地点、架空层与净空",
+            "control_effect": "在剖面标出承重点与架空高度，核对通行连续性。",
+            "control_weight": "次要控制",
+            "sources": [],
+            "origin": "项目设计词表 · 1.0.0"
+          },
+          "sourceIds": [],
+          "label": "架空式",
+          "guidance": "在剖面标出承重点与架空高度，核对通行连续性。"
+        },
+        {
+          "id": "sunken-space",
+          "dimension": "空间与流线",
+          "definition": "使用空间低于相邻步行或入口标高。",
+          "applicableEntityKinds": [
+            "广场空间",
+            "建筑入口"
+          ],
+          "notes": {
+            "control_target": "广场空间",
+            "control_scope": "下沉空间、入口与地面联系",
+            "control_effect": "标明上下层标高及台阶、坡道或其他连接方式。",
+            "control_weight": "次要控制",
+            "sources": [],
+            "origin": "项目设计词表 · 1.0.0"
+          },
+          "sourceIds": [],
+          "label": "下沉式",
+          "guidance": "标明上下层标高及台阶、坡道或其他连接方式。"
+        },
+        {
+          "id": "bridge-linked",
+          "dimension": "空间与流线",
+          "definition": "用可通行的桥廊跨接两端空间。",
+          "applicableEntityKinds": [
+            "桥梁",
+            "建筑组团"
+          ],
+          "notes": {
+            "control_target": "桥梁",
+            "control_scope": "廊桥与两端接入点",
+            "control_effect": "标出起讫、跨越对象、标高与通道宽度。",
+            "control_weight": "次要控制",
+            "sources": [],
+            "origin": "项目设计词表 · 1.0.0"
+          },
+          "sourceIds": [],
+          "label": "廊桥式",
+          "guidance": "标出起讫、跨越对象、标高与通道宽度。"
+        },
+        {
+          "id": "radial-focus",
+          "dimension": "空间与流线",
+          "definition": "多个单元或路径朝共同中心组织。",
+          "applicableEntityKinds": [
+            "建筑组团",
+            "景观整体"
+          ],
+          "notes": {
+            "control_target": "建筑组团",
+            "control_scope": "中心及周围空间单元",
+            "control_effect": "确定中心功能，再核对各方向的可达性。",
+            "control_weight": "次要控制",
+            "sources": [],
+            "origin": "项目设计词表 · 1.0.0"
+          },
+          "sourceIds": [],
+          "label": "向心式",
+          "guidance": "确定中心功能，再核对各方向的可达性。"
+        },
+        {
+          "id": "fishbone",
+          "dimension": "空间与流线",
+          "definition": "支线分接在一条主要脊线上。",
+          "applicableEntityKinds": [
+            "街网",
+            "路径"
+          ],
+          "notes": {
+            "control_target": "街网",
+            "control_scope": "主脊、支路和接点",
+            "control_effect": "区分主次通道并核对每个接点是否可达。",
+            "control_weight": "次要控制",
+            "sources": [],
+            "origin": "项目设计词表 · 1.0.0"
+          },
+          "sourceIds": [],
+          "label": "鱼骨式",
+          "guidance": "区分主次通道并核对每个接点是否可达。"
+        },
+        {
+          "id": "point-layout",
+          "dimension": "体量与形态",
+          "definition": "单元在场地中以相对独立的点状布置。",
+          "applicableEntityKinds": [
+            "建筑组团",
+            "街坊"
+          ],
+          "notes": {
+            "control_target": "建筑组团",
+            "control_scope": "各单元位置和间距",
+            "control_effect": "标明布点依据，检查每个单元的临路入口。",
+            "control_weight": "次要控制",
+            "sources": [],
+            "origin": "项目设计词表 · 1.0.0"
+          },
+          "sourceIds": [],
+          "label": "点式",
+          "guidance": "标明布点依据，检查每个单元的临路入口。"
+        },
+        {
+          "id": "hardscape",
+          "dimension": "景观与生态",
+          "definition": "以铺装、石材等硬质表面组织室外空间。",
+          "applicableEntityKinds": [
+            "铺装"
+          ],
+          "notes": {
+            "control_target": "铺装",
+            "control_scope": "指定铺装范围",
+            "control_effect": "注明通行边界、接缝和与软质地表的衔接。",
+            "control_weight": "次要控制",
+            "sources": [],
+            "origin": "项目设计词表 · 1.0.0"
+          },
+          "sourceIds": [],
+          "label": "硬质景观",
+          "guidance": "注明通行边界、接缝和与软质地表的衔接。"
+        },
+        {
+          "id": "softscape",
+          "dimension": "景观与生态",
+          "definition": "以植物和可生长地表构成空间。",
+          "applicableEntityKinds": [
+            "绿地"
+          ],
+          "notes": {
+            "control_target": "绿地",
+            "control_scope": "具体绿地与种植边界",
+            "control_effect": "按视线和季节层次配置植物，留出通行范围。",
+            "control_weight": "次要控制",
+            "sources": [],
+            "origin": "项目设计词表 · 1.0.0"
+          },
+          "sourceIds": [],
+          "label": "软质景观",
+          "guidance": "按视线和季节层次配置植物，留出通行范围。"
+        },
+        {
+          "id": "island-chain",
+          "dimension": "空间与流线",
+          "definition": "多个相对独立的节点依次形成链状联系。",
+          "applicableEntityKinds": [
+            "景观整体",
+            "建筑组团"
+          ],
+          "notes": {
+            "control_target": "景观整体",
+            "control_scope": "节点与节点之间的联系",
+            "control_effect": "先标出每个节点，再描述路径或视线连接。",
+            "control_weight": "次要控制",
+            "sources": [],
+            "origin": "项目设计词表 · 1.0.0"
+          },
+          "sourceIds": [],
+          "label": "岛链式",
+          "guidance": "先标出每个节点，再描述路径或视线连接。"
+        },
+        {
+          "id": "terraced-land",
+          "dimension": "景观与生态",
+          "definition": "通过多级平台组织场地高差。",
+          "applicableEntityKinds": [
+            "地形"
+          ],
+          "notes": {
+            "control_target": "地形",
+            "control_scope": "平台、坡坎与垂直联系",
+            "control_effect": "逐级标注平台范围和标高，检查连接路径。",
+            "control_weight": "次要控制",
+            "sources": [],
+            "origin": "项目设计词表 · 1.0.0"
+          },
+          "sourceIds": [],
+          "label": "台地式",
+          "guidance": "逐级标注平台范围和标高，检查连接路径。"
+        },
+        {
+          "id": "geometric",
+          "dimension": "体量与形态",
+          "definition": "以清晰的几何线形或面形组织场地。",
+          "applicableEntityKinds": [
+            "景观整体",
+            "建筑主体"
+          ],
+          "notes": {
+            "control_target": "景观整体",
+            "control_scope": "边界、主轴与分割线",
+            "control_effect": "给出生成图形及其定位基准，核对实际使用空间。",
+            "control_weight": "次要控制",
+            "sources": [],
+            "origin": "项目设计词表 · 1.0.0"
+          },
+          "sourceIds": [],
+          "label": "几何式",
+          "guidance": "给出生成图形及其定位基准，核对实际使用空间。"
+        },
+        {
+          "id": "depressed-grade",
+          "dimension": "景观与生态",
+          "definition": "局部地表相对周边降低形成凹地。",
+          "applicableEntityKinds": [
+            "地形"
+          ],
+          "notes": {
+            "control_target": "地形",
+            "control_scope": "凹地边缘、低点与溢流边界",
+            "control_effect": "标出周边、低点和坡向；需要排水时另据工程资料核对。",
+            "control_weight": "次要控制",
+            "sources": [],
+            "origin": "项目设计词表 · 1.0.0"
+          },
+          "sourceIds": [],
+          "label": "下凹式",
+          "guidance": "标出周边、低点和坡向；需要排水时另据工程资料核对。"
+        },
+        {
+          "id": "winding",
+          "dimension": "空间与流线",
+          "definition": "路径由连续的方向转换组织行进体验。",
+          "applicableEntityKinds": [
+            "路径",
+            "街网"
+          ],
+          "notes": {
+            "control_target": "路径",
+            "control_scope": "路径中心线和转折点",
+            "control_effect": "明确首尾、转向和视线转换，保持净宽。",
+            "control_weight": "次要控制",
+            "sources": [],
+            "origin": "项目设计词表 · 1.0.0"
+          },
+          "sourceIds": [],
+          "label": "曲折式",
+          "guidance": "明确首尾、转向和视线转换，保持净宽。"
+        },
+        {
+          "id": "skywalk",
+          "dimension": "空间与流线",
+          "definition": "高于地面的连续步行联系。",
+          "applicableEntityKinds": [
+            "路径"
+          ],
+          "notes": {
+            "control_target": "路径",
+            "control_scope": "步道、接入口及上下联系",
+            "control_effect": "在剖面标出标高、支持点和进出口。",
+            "control_weight": "次要控制",
+            "sources": [],
+            "origin": "项目设计词表 · 1.0.0"
+          },
+          "sourceIds": [],
+          "label": "空中步道",
+          "guidance": "在剖面标出标高、支持点和进出口。"
+        },
+        {
+          "id": "pocket-park",
+          "dimension": "景观与生态",
+          "definition": "在紧凑街区用地中设置邻里可进入的小型公园。",
+          "applicableEntityKinds": [
+            "景观整体"
+          ],
+          "notes": {
+            "control_target": "景观整体",
+            "control_scope": "明确边界的小型公共开放空间",
+            "control_effect": "根据周边人流安排入口、休息和种植。",
+            "control_weight": "次要控制",
+            "sources": [],
+            "origin": "项目设计词表 · 1.0.0"
+          },
+          "sourceIds": [],
+          "label": "口袋公园",
+          "guidance": "根据周边人流安排入口、休息和种植。"
+        },
+        {
+          "id": "waterfront",
+          "dimension": "景观与生态",
+          "definition": "沿水岸组织活动和观看水面的空间。",
+          "applicableEntityKinds": [
+            "景观整体",
+            "路径"
+          ],
+          "notes": {
+            "control_target": "景观整体",
+            "control_scope": "岸线与滨水活动带",
+            "control_effect": "标明水陆交界、岸边路径和通往街区的入口。",
+            "control_weight": "次要控制",
+            "sources": [],
+            "origin": "项目设计词表 · 1.0.0"
+          },
+          "sourceIds": [],
+          "label": "滨水空间",
+          "guidance": "标明水陆交界、岸边路径和通往街区的入口。"
+        },
+        {
+          "id": "transit-community",
+          "dimension": "空间与流线",
+          "definition": "围绕公共交通站点组织步行可达的社区用地和功能。",
+          "applicableEntityKinds": [
+            "街坊"
+          ],
+          "notes": {
+            "control_target": "街坊",
+            "control_scope": "站点及具有可达联系的街坊",
+            "control_effect": "以真实或规划站点定位，核对步行路网及功能分布。",
+            "control_weight": "次要控制",
+            "sources": [],
+            "origin": "项目设计词表 · 1.0.0"
+          },
+          "sourceIds": [],
+          "label": "TOD社区",
+          "guidance": "以真实或规划站点定位，核对步行路网及功能分布。"
+        },
+        {
+          "id": "mixed-use",
+          "dimension": "空间与流线",
+          "definition": "在一栋建筑或相连设施中组合多种使用功能。",
+          "applicableEntityKinds": [
+            "建筑主体",
+            "建筑组团"
+          ],
+          "notes": {
+            "control_target": "建筑主体",
+            "control_scope": "各功能分区及共用设施",
+            "control_effect": "逐项注明用途，区分共享和独立出入口。",
+            "control_weight": "次要控制",
+            "sources": [],
+            "origin": "项目设计词表 · 1.0.0"
+          },
+          "sourceIds": [],
+          "label": "综合体",
+          "guidance": "逐项注明用途，区分共享和独立出入口。"
+        },
+        {
+          "id": "vertical-greening",
+          "dimension": "景观与生态",
+          "definition": "将植物布置在竖向界面或多层种植构件上。",
+          "applicableEntityKinds": [
+            "建筑立面",
+            "构筑物"
+          ],
+          "notes": {
+            "control_target": "建筑立面",
+            "control_scope": "明确可种植的立面或构架",
+            "control_effect": "标注种植面、攀附或支承位置及养护路径。",
+            "control_weight": "次要控制",
+            "sources": [],
+            "origin": "项目设计词表 · 1.0.0"
+          },
+          "sourceIds": [],
+          "label": "立体绿化",
+          "guidance": "标注种植面、攀附或支承位置及养护路径。"
+        },
+        {
+          "id": "transition-space",
+          "dimension": "空间与流线",
+          "definition": "在两个功能或环境之间提供中间空间。",
+          "applicableEntityKinds": [
+            "建筑入口",
+            "广场空间"
+          ],
+          "notes": {
+            "control_target": "建筑入口",
+            "control_scope": "指定入口及两侧界面",
+            "control_effect": "说明连接哪两个空间，核对开闭关系与通行。",
+            "control_weight": "次要控制",
+            "sources": [],
+            "origin": "项目设计词表 · 1.0.0"
+          },
+          "sourceIds": [],
+          "label": "过渡空间",
+          "guidance": "说明连接哪两个空间，核对开闭关系与通行。"
+        },
+        {
+          "id": "site-structure",
+          "dimension": "装饰与细节",
+          "definition": "在指定部位设置承担特定功能的非建筑主体设施。",
+          "applicableEntityKinds": [
+            "构筑物"
+          ],
+          "notes": {
+            "control_target": "构筑物",
+            "control_scope": "单个具名构筑物及其基础",
+            "control_effect": "注明其用途、接地边界和与周边主体的关系。",
+            "control_weight": "次要控制",
+            "sources": [],
+            "origin": "项目设计词表 · 1.0.0"
+          },
+          "sourceIds": [],
+          "label": "构筑物",
+          "guidance": "注明其用途、接地边界和与周边主体的关系。"
+        },
+        {
+          "id": "microtopography",
+          "dimension": "景观与生态",
+          "definition": "以小尺度地面起伏调整局部空间。",
+          "applicableEntityKinds": [
+            "地形"
+          ],
+          "notes": {
+            "control_target": "地形",
+            "control_scope": "选定的地面范围",
+            "control_effect": "标出基准面、局部高低点和与路径衔接的标高。",
+            "control_weight": "次要控制",
+            "sources": [],
+            "origin": "项目设计词表 · 1.0.0"
+          },
+          "sourceIds": [],
+          "label": "微地形塑造",
+          "guidance": "标出基准面、局部高低点和与路径衔接的标高。"
+        }
+      ]
+    }
+  ],
   "mapId": "suzhou-museum-batch",
   "title": "苏州博物馆两馆 · 批量组图",
-  "revision": "museum-batch-02",
-  "profileVersion": "suzhou-classification/2",
+  "revision": "museum-batch-04",
+  "profileVersion": "suzhou-classification/3",
   "units": {
     "horizontal": "m",
     "vertical": "m",
@@ -26,13 +1660,7 @@
         "街区",
         "室外场地"
       ],
-      "design": [
-        "古建",
-        "折衷主义设计／改造",
-        "现代性建筑",
-        "参数化设计",
-        "自然景观"
-      ]
+      "design": ["历史建筑", "折衷／改造建筑", "现代建筑", "景观", "功能建筑"]
     }
   },
   "description": "本馆与西馆按现实资料分类。图面位置、间距、构件和道路为独立教学示意。"

@@ -10,6 +10,7 @@ import {glb} from './glb.js';
 import {html,maps,png} from './output.js';
 import {evidence} from './evidence.js';
 import {prepareBoard,batch,boardSummary} from './classification-job.js';
+import {classificationVocabulary} from './classification.js';
 import {reviewPage} from './classification-page.js';
 import {webDelivery} from './web-delivery.js';
 import {notesThrough} from './platform-skills.js';
@@ -119,7 +120,7 @@ export async function run(opt){
       s.extras[stage]=[store.put(stage+'.json',json(rows))];
       if(stage==='classify')s.extras[stage].push(store.put('classification-review.html',reviewPage(board)));
       if(stage==='massing'){
-        scene={mapId:input.mapId,vocabulary:input.profile?.vocabulary,mapMeta:input.mapMeta,designPresets:input.designPresets,title:input.title,description:input.description,revision:input.revision,sourcePlanHash:input.sourcePlanHash,sourceDigests:input.sourceDigests,profileVersion:input.profileVersion,units:input.units,camera:input.camera,parcels:rows,roads:input.roads??[],sites:input.sites??[]};
+        scene={mapId:input.mapId,vocabulary:classificationVocabulary(input.profile?.vocabulary),mapMeta:input.mapMeta,designPresets:input.designPresets,title:input.title,description:input.description,revision:input.revision,sourcePlanHash:input.sourcePlanHash,sourceDigests:input.sourceDigests,profileVersion:input.profileVersion,units:input.units,camera:input.camera,parcels:rows,roads:input.roads??[],sites:input.sites??[]};
         model=glb(scene);s.extras[stage].push(store.put('scene.json',json(scene)),store.put('city.glb',model));
       }
       if((stage==='classify'&&board.state!=='ready')||!refs.every(accepted)){store.save(s);return summary(s);}
