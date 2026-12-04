@@ -87,11 +87,7 @@ function drawDetail(){
   line('h2',info.title);line('p',info.definition);
   for(const row of info.sections){line('h3',names[row.kind]);line('p',row.text);}
   if(info.item?.classification){
-    const owner=info.member??info.item;
-    for(const t of owner.designTags??[]){
-      const pack=scene.designPresets?.find(p=>t.ref.startsWith(p.id+'@'+p.version+'/')),term=pack?.terms.find(v=>t.ref.endsWith('/'+v.id));
-      if(term)line('p',(info.member?'构件':'地块')+'「'+(owner.name??owner.id)+'」 · '+term.label+' · '+t.reason+'（'+t.source+'）');
-    }
+    for(const text of info.tagLines)line('p',text);
     for(const n of informationFor(info.item))line('p',noteText(n));
   }
 }

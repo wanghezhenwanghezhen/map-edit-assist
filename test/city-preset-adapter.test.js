@@ -70,6 +70,10 @@ test('city/5 imports the 31 ordered design terms and keeps floor area ratio choi
   const [high,low]=design.terms.slice(0,2).map(t=>({ref:design.id+'@'+design.version+'/'+t.id,source:'plot study',reason:'compared to local plan'}));
   validateDesignPacks([design],{},[{id:'a',designTags:[high]},{id:'b',designTags:[low]}]);
   assert.throws(()=>validateDesignPacks([design],{},[{id:'a',designTags:[high,low]}]),/Conflicting/);
+  const memberWith=tag=>({id:tag.ref,designTags:[tag]});
+  validateDesignPacks([design],{},[{id:'a',designTags:[high],members:[memberWith(high)]}]);
+  assert.throws(()=>validateDesignPacks([design],{},[{id:'a',designTags:[high],members:[memberWith(low)]}]),/Conflicting/);
+  assert.throws(()=>validateDesignPacks([design],{},[{id:'a',members:[memberWith(high),memberWith(low)]}]),/Conflicting/);
 });
 
 test('attaching a menu leaves selections empty and rejects stale or ungrounded building tags',()=>{

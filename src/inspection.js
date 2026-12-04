@@ -74,5 +74,15 @@ export function inspectHit(scene,hit,mode,getReport){
       if(related.length&&type!=='cover')add(k,related.slice(0,3).map(coverText).join('；')+(related.length>3?'。共 '+related.length+' 组关系，完整结果见关系 JSON。':''));
     }
   }
-  return {title,definition,sections,ids:[...ids],item,member:part};
+  const tagLines=[];
+  if(item?.classification){
+    for(const [scope,owner] of [['地块',item],['构件',part]]){
+      for(const tag of owner?.designTags??[]){
+        const pack=scene.designPresets?.find(p=>tag.ref.startsWith(p.id+'@'+p.version+'/'));
+        const term=pack?.terms.find(t=>tag.ref.endsWith('/'+t.id));
+        if(term)tagLines.push(scope+'「'+(owner.name??owner.id)+'」 · '+term.label+' · '+tag.reason+'（'+tag.source+'）');
+      }
+    }
+  }
+  return {title,definition,sections,tagLines,ids:[...ids],item,member:part};
 }

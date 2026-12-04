@@ -47,17 +47,21 @@ export function validateDesignPacks(packs=[],meta={},parcels=[]){
       if(sharedDesign&&['容积率高','容积率低'].includes(t.label))floorAreaRatios.add(ref);
     }
   }
-  function checkTags(tags,owner){
+  function checkTags(tags,owner,plotRatios){
     const refs=tags??[];
     requireValue(Array.isArray(refs)&&distinct(refs,'ref'),'Invalid designTags on '+owner);
-    for(const t of refs)requireValue(terms.has(t.ref)&&textValue(t.reason)&&textValue(t.source),'Unknown preset term or missing object evidence on '+owner);
-    requireValue(refs.filter(t=>floorAreaRatios.has(t.ref)).length<2,'Conflicting floor area ratio tags on '+owner);
+    for(const t of refs){
+      requireValue(terms.has(t.ref)&&textValue(t.reason)&&textValue(t.source),'Unknown preset term or missing object evidence on '+owner);
+      if(floorAreaRatios.has(t.ref))plotRatios.add(t.ref);
+    }
   }
   for(const row of parcels){
-    checkTags(row.designTags,row.id);
+    const plotRatios=new Set();
+    checkTags(row.designTags,row.id,plotRatios);
     for(const member of row.members??[]){
-      if(member.designTags!==undefined)checkTags(member.designTags,row.id+'/'+(member.buildingId??member.id));
+      if(member.designTags!==undefined)checkTags(member.designTags,row.id+'/'+(member.buildingId??member.id),plotRatios);
     }
+    requireValue(plotRatios.size<2,'Conflicting floor area ratio tags on '+row.id);
   }
 }
 export function mapHeading(scene){

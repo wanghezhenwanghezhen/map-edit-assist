@@ -6,6 +6,22 @@ import {attachPresets} from '../src/preset-intake.js';
 import {inspectHit} from '../src/inspection.js';
 import {analyze,footprint} from '../src/geometry.js';
 const sample=JSON.parse(fs.readFileSync(new URL('../examples/quay.json',import.meta.url)));
+test('picking a member keeps its parcel context and excludes siblings’ tags',()=>{
+  const garden=structuredClone(sample.parcels.find(p=>p.id==='N2'));
+  const [hall,pavilion]=garden.members;
+  hall.designTags=[{...garden.designTags[1],reason:'hall evidence'}];
+  pavilion.designTags=[{...garden.designTags[0],reason:'pavilion evidence'}];
+  const reports={roofElevation:{peaks:[]},occlusion:{rows:[],roads:[]},functionalZones:{rows:[]},streetConnectivity:{gates:[],isolated:[],rows:[],nearby:[]}};
+  const inspect=member=>inspectHit({...sample,parcels:[garden]},{id:garden.id,member},'',kind=>reports[kind]).tagLines;
+  const parcel=inspect();
+  assert.equal(parcel.length,2);
+  assert.match(parcel[1],/地块「拙政园」 · 滨水空间/);
+  const selected=inspect(hall.id);
+  assert.deepEqual(selected.slice(0,2),parcel);
+  assert.equal(selected.length,3);
+  assert.match(selected[2],/构件「远香堂」 · 滨水空间 · hall evidence/);
+  assert.deepEqual(inspect(garden.members[2].id),parcel);
+});
 test('map title, date and explicit building identity survive grouping and missing metadata',()=>{
   const example=mapHeading(sample);assert.equal(example.title,'地图编辑辅助工具·使用示意·苏州市地图（局部）');
   assert.match(example.subtitle,/4 个地块 · 6 栋建筑 · 2026-12-03/);

@@ -1,6 +1,6 @@
 {
   "name": "map-edit-assist",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "description": "Versioned parcel inventories, white models and reproducible map analyses",
   "type": "module",
   "engines": {
