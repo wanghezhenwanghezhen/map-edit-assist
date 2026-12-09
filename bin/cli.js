@@ -10,6 +10,7 @@ import readline from 'node:readline/promises';
 import {manageClassification} from '../src/classification-host.js';
 import {serveClassification,openReviewWindow} from '../src/classification-server.js';
 import {researchWithCodex} from '../src/codex-research.js';
+import {researchIntake} from '../src/gemini-intake.js';
 const windows=new Map();
 async function showClassification(job,open){
   // Reuse one window address for all parcels in a job.
@@ -28,7 +29,7 @@ async function classification(opt,channel={}){
   }
   return manageClassification(opt,channel);
 }
-export const operations={attach_presets:attachPresets,assemble,run,status,inspect,classification,review,platform_skill:platformSkill,export:exportJob};
+export const operations={attach_presets:attachPresets,assemble,run,status,inspect,classification,review,research_intake:researchIntake,platform_skill:platformSkill,export:exportJob};
 export function parse(argv) {
   const opts={},bool=new Set(['online','history','refreshEvidence','serve','open']);
   for(let i=0;i<argv.length;i++){
@@ -59,6 +60,8 @@ if(process.argv[1]&&fs.realpathSync(process.argv[1])===fs.realpathSync(fileURLTo
       'map-edit-assist attach_presets --input MAP --city-catalog SKILL_OR_JSON [--city CITY] --expected-revision BASE --next-revision NEXT --out NEW.json',
       'map-edit-assist platform_skill --action describe|context|propose [--input SNAPSHOT] [--skill-id ID] [--parcels A,B] [--result RESULT --next-revision REV]',
       'map-edit-assist assemble --project PROJECT --inventory ROWS [--plan PLAN] [--scene SCENE] [--layout preserve|grid] --out INPUT [--draft INTAKE.html]',
+      'map-edit-assist research_intake --input MAP --parcel ID --member ID --session FILE --question TEXT',
+      'map-edit-assist research_intake --input MAP --parcel ID --member ID --session FILE --claims FILE --source-host HOST --out PROVIDER.json',
       'map-edit-assist run --input INPUT --job JOB [--mode manual|ai_managed|rules] [--until STAGE] [--parcels ID,ID] [--analyses KIND,KIND] [--view FILE] [--expected-revision REV] [--online] [--research-with codex]',
       'map-edit-assist classification --job JOB [--serve --open | --packet FILE | --research-with codex]',
       'map-edit-assist status --job JOB [--stage STAGE] [--id PARCEL] [--history]',

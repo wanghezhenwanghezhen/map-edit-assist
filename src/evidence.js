@@ -25,8 +25,15 @@ export async function evidence(input,requestPath,online){
           }else doc=await reply.json();}
         else {receipts.push({id:p.id,source:label,status:'offline'});continue;}
         need(doc.parcelId===p.id&&Array.isArray(doc.facts),'Provider parcel ID or facts mismatch');
+        if(doc.schema==='map-edit-assist/gemini-evidence/1'){
+          need(doc.sourceRevision===input.revision&&p.members?.some(m=>m.id===doc.memberId),'Gemini evidence revision or member mismatch');
+          need(doc.facts.every(f=>f.part===doc.memberId&&f.status==='inferred'&&f.quote&&f.documentSha256),'Invalid scoped Gemini evidence');
+        }
         const facts=doc.facts.filter(f=>gaps.has(f.field)).map(f=>({...f,source:f.source??label,url:f.url??src.url,observedAt:f.observedAt??doc.observedAt}));
-        (result[p.id]??=[]).push(...facts);receipts.push({id:p.id,source:label,status:'read',facts:facts.length});
+        (result[p.id]??=[]).push(...facts);
+        const receipt={id:p.id,source:label,status:'read',facts:facts.length};
+        if(doc.schema==='map-edit-assist/gemini-evidence/1')Object.assign(receipt,{memberId:doc.memberId,contextFacts:doc.contextFacts??[]});
+        receipts.push(receipt);
       }catch(e){receipts.push({id:p.id,source:label,status:'unavailable',reason:e.message});}
     }
   }

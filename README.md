@@ -155,6 +155,22 @@ map-edit-assist run --input quay.json --job manual-job
 
 ### 按需取证
 
+#### 用 Gemini 对一栋建筑连续提问
+
+CLI 与 MCP 的入口都叫 `research_intake`。默认推理档为 `high`，可显式选 `medium` 或 `xhigh`。遇到 HTTP 504，先原档重试当前问题一次，再遇 504 则用中档作最后一次尝试。下一轮默认恢复高档。成功轮保留来源与尝试记录；全部失败只登记失败回执，既有依据仍可导出。其他错误直接返回。显式选择中档时，504 只在中档重试一次。
+
+在运行工具的进程中配置 `GPTSAPI_API_KEY`。资料入口使用 GPTsAPI 的 Gemini 4 Neon、高推理档、原生流式协议和 Google 搜索，需要系统提供 curl。支持普通地图输入与 5313 的 `qianyu.city-production/2` 清单。每次指定地块和具体成员，沿用同一个会话文件即可根据上一轮发现的缺项追问。
+
+```sh
+map-edit-assist research_intake --input map.json --parcel P1 --member B1 --session research.json --question "搜索馆方资料，核对殿身和屋顶。"
+map-edit-assist research_intake --input map.json --parcel P1 --member B1 --session research.json --question "上轮的通高是否包含基座？请回查原文。"
+map-edit-assist research_intake --input map.json --parcel P1 --member B1 --session research.json --claims claims.json --source-host www.dpm.org.cn --out evidence.json
+```
+
+会话记录输入文件摘要、对象、模型回复、搜索词和逐句引用。每次导出由人或研究 Agent 先判断来源能否支持具体数值和适用范围。`claims.json` 填写会话中的 `parcelId, memberId, revision`、`reviewer` 和 `claims` 数组。每条包含 `round`（从 1 起）、`supportIndex, chunkIndex`（从 0 起）、`url, title, quote, field, value, interpretation, scope, scopeKind`，可附 `unit`。工具检查引用对应的 HTTPS 原页、原文片段，并记录页面摘要。当前原文自动核对支持 UTF-8 HTML；需读图、PDF 或测绘底图的字段保留待核。
+
+将输出作为对应地块的 `providers: [{"file":"evidence.json"}]`，把需要的字段列入 `needs`，再运行正常资料流程。单栋候选事实按 `scopeKind: "member"` 交付；`"shared-context"` 进入同一资料回执的共享说明。5313 清单对接时用 `planSha256` 作为来源修订，并保留 `componentId` 作为成员 ID。来源核对通过的资料仍保留待审状态，公制测量与游戏尺寸分别保存。
+
 工具先复用地块已有事实。仍有缺口时，按地块读取 `providers` 列表，例如 `[{"file":"field-notes.json","fields":["height"]}]`。文件路径相对输入文件。提供方的格式示例：
 
 ```json
