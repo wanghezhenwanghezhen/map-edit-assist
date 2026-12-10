@@ -28,6 +28,10 @@ export function drawing(scene,view={},report=null) {
   if(kind==='occlusion'){for(const r of report.rows){impacted.set(r.backParcel,Math.max(impacted.get(r.backParcel)??0,r.fraction>=.9?75:15));impacted.set(r.frontParcel,Math.max(impacted.get(r.frontParcel)??0,15));}
     for(const r of report.roads){hotRoads.add(r.backParcel);if(!impacted.has(r.frontParcel))impacted.set(r.frontParcel,15);}}
   const base=[];
+  if(view.roads!==false)for(const road of scene.source?.network??[]){
+    const coords=road.xy.map(([x,y])=>[x,y,0]);
+    base.push('<polyline data-id="'+esc(road.id)+'" points="'+points(coords)+'" fill="none" stroke="#91a5a6" stroke-width="1.5"/>');
+  }
   function polygon(id,f,fill,stroke='#819091',opacity=1,sw=.7,member){
     if(f.length<3)return '';
     return '<polygon data-id="'+esc(id)+'" '+(member?'data-member="'+esc(member)+'" ':'')+'points="'+points(f)+'" fill="'+fill+'" fill-opacity="'+opacity+'" stroke="'+stroke+'" stroke-width="'+sw+'" stroke-linejoin="round"/>';
@@ -35,9 +39,15 @@ export function drawing(scene,view={},report=null) {
   for(const road of roads)base.push(polygon(road.id,footprint(road.rect),kind?'#d6d9d7':color(road.color,'#b8c4c2')));
   for(const p of [...(scene.sites??[]),...visible]){
     if(!p.rect)continue;const label=zones.get(p.id),hit=impacted.get(p.id);
-    base.push(polygon(p.id,footprint(p.rect),kind?'#fafaf6':color(p.color),view.selected===p.id?'#0e5359':'#a0aba8',1,view.selected===p.id?3:.75));
-    if(label)base.push(polygon(p.id,footprint(p.rect),colored(label),colored(label),.15,.2));
-    if(hit)base.push(polygon(p.id,footprint(p.rect),hit===75?'#a7497e':'#c16b41','#adc0ba',.15));
+    if(p.geometry){
+      const polys=p.geometry.type==='Polygon'?[p.geometry.coordinates]:p.geometry.coordinates;
+      for(const poly of polys){
+        const d=poly.map(loop=>'M'+loop.map(([x,y])=>screen(proj([x,y,0])).join(',')).join(' L')+' Z').join(' ');
+        base.push('<path data-id="'+esc(p.id)+'" d="'+d+'" fill="'+(label?colored(label):'#e5eae3')+'" fill-rule="evenodd" stroke="#82928e" stroke-width=".7"/>');
+      }
+    }else base.push(polygon(p.id,footprint(p.rect),kind?'#fafaf6':color(p.color),view.selected===p.id?'#0e5359':'#a0aba8',1,view.selected===p.id?3:.75));
+    if(label&&!p.geometry)base.push(polygon(p.id,footprint(p.rect),colored(label),colored(label),.15,.2));
+    if(hit&&!p.geometry)base.push(polygon(p.id,footprint(p.rect),hit===75?'#a7497e':'#c16b41','#adc0ba',.15));
     if(view.buildings===false)continue;
     for(const m of p.members??[]){
       const rings=m.rings;if(!rings?.length)continue;
@@ -51,7 +61,7 @@ export function drawing(scene,view={},report=null) {
         parts.push({depth,svg:polygon(p.id,face,fill,view.selected===p.id?'#28665e':'#9da8a0',1,.65,m.id)});
       }
     }
-    if(!is3&&hit)parts.push({depth:1e10,svg:polygon(p.id,footprint(p.rect),hit===75?'#a7497e':'#c16b41','none',hit/100)});
+    if(!is3&&hit&&!p.geometry)parts.push({depth:1e10,svg:polygon(p.id,footprint(p.rect),hit===75?'#a7497e':'#c16b41','none',hit/100)});
   }
   const path=(verts,stroke,sw=1,dash='',pick='')=>'<polyline '+(pick?'data-pick="'+esc(pick)+'" ':'')+'points="'+points(verts)+'" fill="none" stroke="'+stroke+'" stroke-width="'+sw+'" stroke-dasharray="'+dash+'" stroke-linecap="round"/>';
   if(kind==='roofElevation'){

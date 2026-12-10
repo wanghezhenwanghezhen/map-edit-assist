@@ -2,6 +2,7 @@ import {faces,footprint} from './geometry.js';
 import {color} from './draw.js';
 export function glb(scene) {
   const doc={asset:{version:'2.0',generator:'map-edit-assist'},scene:0,scenes:[{nodes:[]}],nodes:[],meshes:[],materials:[],buffers:[],bufferViews:[],accessors:[],extras:{mapId:scene.mapId,revision:scene.revision,units:scene.units,coordinates:'X east, Y elevation, Z south; numeric axes use declared horizontal units'}};
+  if(scene.source?.attribution)doc.asset.copyright=scene.source.attribution;
   const chunks=[],mats=new Map();let length=0;
   function accessor(values) {
     const a=new Float32Array(values),bytes=Buffer.from(a.buffer);
@@ -18,7 +19,7 @@ export function glb(scene) {
     const primitives=[];
     const members=p.members?.length?p.members:[];
     const model=[...members];
-    if(p.rect&&!members.some(m=>['ground','water','site'].includes(m.role)))model.unshift({id:'boundary',role:'ground',color:p.color,rings:[footprint(p.rect)]});
+    if(p.rect&&!p.geometry&&!members.some(m=>['ground','water','site'].includes(m.role)))model.unshift({id:'boundary',role:'ground',color:p.color,rings:[footprint(p.rect)]});
     for(const m of model){
       const positions=[],normals=[];
       for(const f of faces(m.rings))for(let i=1;i+1<f.length;i++){

@@ -123,6 +123,27 @@ function zones(visible,mode) {
   return {rows};
 }
 function roadGraph(scene) {
+  if(scene.source?.format==='osm'){
+    const graph=new Map(),coordinates=new Map(),gates=[];
+    for(const way of scene.source.network){
+      const t=way.tags,access=t.foot??t.access;
+      if(['no','private'].includes(access) || ['motorway','motorway_link','construction','proposed'].includes(t.highway))continue;
+      for(let i=0;i<way.nodes.length;i++){
+        const id=way.nodes[i],xy=way.xy[i];coordinates.set(id,xy);
+        if(!graph.has(id))graph.set(id,new Map());
+        if(!i)continue;
+        const last=way.nodes[i-1],len=distance(way.xy[i-1],xy);
+        if(t['oneway:foot']!=='-1')graph.get(last).set(id,len);
+        if(t['oneway:foot']!=='yes')graph.get(id).set(last,len);
+      }
+    }
+    for(const p of scene.parcels){
+      for(const id of p.entranceNodes??[]){
+        if(graph.has(id))gates.push({parcelId:p.id,point:coordinates.get(id),node:id,source:'osm:entrance'});
+      }
+    }
+    return {gates,graph,coordinates};
+  }
   const roads=scene.roads??[], graph=new Map(), coordinates=new Map(), stations=roads.map(()=>new Map()),gates=[];
   function node(p){const id=p.map(v=>Math.round(v*1e8)/1e8).join(',');if(!graph.has(id)){coordinates.set(id,p);graph.set(id,new Map());}return id;}
   function edge(p,q){const a=node(p),b=node(q);if(a===b)return;const d=distance(p,q);graph.get(a).set(b,d);graph.get(b).set(a,d);}
@@ -167,7 +188,8 @@ function streets(scene,view,visible) {
     const a=gates[i],pa=byId.get(a.parcelId),{d,prev}=shortest(graph,a.node),nearest=new Map();
     for(let j=0;j<gates.length;j++){const b=gates[j],pb=byId.get(b.parcelId),len=d.get(b.node);
       if(i===j||len===undefined)continue;
-      const same=pa.classification?.category===pb.classification?.category;
+        if(a.parcelId===b.parcelId)continue;
+        const same=pa.classification?.category===pb.classification?.category;
       const functionLabel=pb.zone??pb.use,wantNearby=pa.id===view.selected&&functionLabel&&functionLabel!==(pa.zone??pa.use)&&!['reserve','resolve_use'].includes(pb.planningAction);
       if(!(j>i&&same)&&!wantNearby)continue;
       const path=[];for(let at=b.node;at!==undefined;at=prev.get(at))path.push(coordinates.get(at));
@@ -268,7 +290,14 @@ export function analyze(kind,scene,view={}) {
     functionalZones:()=>zones(visible,view.zoneMode??'function'),occlusion:()=>sight(scene,view,visible)};
   if(!Object.hasOwn(functions,kind))throw Error('Unknown analysis: '+kind);
   const gaps=visible.filter(p=>!p.rect).map(p=>({parcelId:p.id,missing:'rect'}));
-  if(kind==='streetConnectivity'&&!scene.roads?.length)gaps.push({missing:'roads'});
+  if(kind==='streetConnectivity'&&!scene.roads?.length&&!scene.source?.network?.length)gaps.push({missing:'roads'});
+  if(kind==='streetConnectivity'&&scene.source?.format==='osm'){
+    const connected=new Set(roadGraph(scene).gates.map(g=>g.parcelId));
+    for(const p of visible)if(!connected.has(p.id))gaps.push({parcelId:p.id,missing:'mapped entrance on walk network'});
+  }
+  if(kind==='functionalZones'&&scene.schema==='map-edit-assist.source/1'){
+    for(const p of visible)if(!p.zone&&!p.use)gaps.push({parcelId:p.id,missing:'verified function'});
+  }
   if(['occlusion','roofElevation'].includes(kind)) for(const p of visible)
     if(p.planningAction==='building'&&!p.members.some(m=>m.role==='building'&&m.rings?.length))gaps.push({parcelId:p.id,missing:'building geometry'});
   return {...common,...functions[kind](),gaps};

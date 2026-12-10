@@ -1,6 +1,6 @@
 {
   "name": "map-edit-assist",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "description": "Versioned parcel inventories, white models and reproducible map analyses",
   "type": "module",
   "engines": {
@@ -8,11 +8,14 @@
   },
   "bin": {
     "map-edit-assist": "bin/cli.js",
-    "map-edit-assist-mcp": "bin/mcp.js"
+    "map-edit-assist-mcp": "bin/mcp.js",
+    "map-data-import": "bin/map-data-import.js",
+    "map-white-model": "bin/map-white-model.js"
   },
   "files": [
     "bin",
     "src",
+    "scripts",
     "examples",
     "skills",
     "docs",

@@ -77,5 +77,9 @@ export function mapHeading(scene){
   const count=unresolved?(buildings.size?'已识别 '+buildings.size+' 栋，另有待核':'建筑数待核'):buildings.size+' 栋建筑';
   const date=m.updatedAt??'时间待补';
   const subtitle=['Map Edit Assist',...(sample?['Example']:[]),scene.parcels.length+' 个地块',count,date].join(' · ');
+  if(scene.schema==='map-edit-assist.source/1'){
+    const note=scene.source?.format==='osm'?'OSM 轮廓':'规划图区域';
+    return {title,subtitle:[note+' '+scene.parcels.length+' 项','候选灰模 · 高度来源见制作单',scene.source?.attribution].filter(Boolean).join(' · ')};
+  }
   return {title,subtitle};
 }
