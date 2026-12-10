@@ -12,6 +12,7 @@ import {serveClassification,openReviewWindow} from '../src/classification-server
 import {researchWithCodex} from '../src/codex-research.js';
 import {researchIntake} from '../src/gemini-intake.js';
 import {sourceImport} from '../src/source-import.js';
+import {sourceIntake,stageResearch} from '../src/production-cards.js';
 import {sourceAnalysis} from '../src/source-analysis.js';
 const windows=new Map();
 async function showClassification(job,open){
@@ -31,7 +32,7 @@ async function classification(opt,channel={}){
   }
   return manageClassification(opt,channel);
 }
-export const operations={source_import:sourceImport,source_analysis:sourceAnalysis,attach_presets:attachPresets,assemble,run,status,inspect,classification,review,research_intake:researchIntake,platform_skill:platformSkill,export:exportJob};
+export const operations={source_intake:sourceIntake,stage_research:stageResearch,source_import:sourceImport,source_analysis:sourceAnalysis,attach_presets:attachPresets,assemble,run,status,inspect,classification,review,research_intake:researchIntake,platform_skill:platformSkill,export:exportJob};
 export function parse(argv) {
   const opts={},bool=new Set(['online','history','refreshEvidence','serve','open']);
   for(let i=0;i<argv.length;i++){
@@ -58,7 +59,8 @@ if(process.argv[1]&&fs.realpathSync(process.argv[1])===fs.realpathSync(fileURLTo
     else if(!command||['--help','help'].includes(command))console.log([
       'map-edit-assist example --out suzhou.json',
       'map-data-import osm|plan-image --input SOURCE --map-id ID --out HANDOFF [--calibration JSON] [--rules JSON]',
-      'map-white-model --input HANDOFF --out NEW_DIR [--claims FILE]',
+      'map-white-model --input HANDOFF --out NEW_DIR [--claims FILE] [--production CONFIG] [--previous REPORT] [--decisions FILE]',
+      'map-edit-assist stage_research --input HANDOFF --report PRODUCTION.json --parcel ID --stage white --session FILE',
       'map-edit-assist attach_presets --input MAP --expected-revision BASE --next-revision NEXT --pack CITY.json [--pack DESIGN.json] --out NEW.json',
       'map-edit-assist preset_packs --city-catalog SKILL_OR_JSON --city CITY [--out PRESETS.json]',
       'map-edit-assist attach_presets --input MAP --city-catalog SKILL_OR_JSON [--city CITY] --expected-revision BASE --next-revision NEXT --out NEW.json',
@@ -98,4 +100,3 @@ if(process.argv[1]&&fs.realpathSync(process.argv[1])===fs.realpathSync(fileURLTo
     }
   }catch(e){console.error(JSON.stringify({error:e.message}));process.exitCode=1;}
 }
-

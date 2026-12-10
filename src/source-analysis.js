@@ -6,6 +6,9 @@ import {html,maps,png} from './output.js';
 import {drawing} from './draw.js';
 import {glb} from './glb.js';
 import {kinds} from './geometry.js';
+import {applyClaims} from './source-facts.js';
+import {productionCards} from './production-cards.js';
+import {productionReview} from './production-review.js';
 
 const hash = data => createHash('sha256').update(data).digest('hex');
 const read = file => JSON.parse(fs.readFileSync(file,'utf8').replace(/^\uFEFF/,''));
@@ -19,30 +22,15 @@ export function sourceAnalysis(opt){
   const dest = path.resolve(opt.out);
   need(!fs.existsSync(dest),'Output exists; choose a new directory');
   const evidence = opt.claims ? read(opt.claims) : null;
-  if(evidence){
-    need(evidence.revision===input.revision && Array.isArray(evidence.records),'Evidence revision or records mismatch');
-    for(const fact of evidence.records){
-      const row=input.parcels.find(r=>r.id===fact.entityId);
-      need(row && typeof fact.field==='string' && typeof fact.value==='string' && fact.value.trim() &&
-        /^https:\/\//.test(fact.url) && fact.quote && fact.reviewer,'Expected a reviewed, sourced observation on this map');
-      (row.facts??=[]).push({...fact,status:'confirmed'});
-      if(fact.field==='height' && fact.scope==='whole-building'){
-        const value=Number(fact.value);
-        need(Number.isFinite(value)&&value>0&&fact.unit==='m'&&input.units.vertical==='m','Expected a positive metric whole-building height');
-        need(row.height==null||['unknown','design.placeholder','inferred.levels'].includes(row.heightSource)||Math.abs(row.height-value)<0.001,'Conflicting height observation');
-        row.height=value;row.heightSource='reviewed.source';
-        for(const m of row.members){
-          m.height=value;m.heightSource='reviewed.source';
-          if(m.rings?.length===2)m.rings[1]=m.rings[0].map(([x,y,z])=>[x,y,z+value]);
-          else if(m.outlineXY)m.rings=[0,value].map(z=>m.outlineXY.map(([x,y])=>[x,y,z]));
-        }
-      }
-      if(fact.field==='use' && fact.scope==='whole-building'){
-        need(!row.use||row.use===fact.value,'Conflicting function claim');
-        row.use=fact.value;
-      }
-    }
+  let packet=evidence;
+  if(opt.intake){
+    const intake=read(opt.intake);
+    need(intake.schema==='map-edit-assist.intake/1' && intake.inputSha256===hash(data) && intake.revision===input.revision,'Intake differs from source');
+    need((opt.production?hash(fs.readFileSync(opt.production)):null)===intake.configSha256,'Supply the same production configuration as intake');
+    need(!evidence,'Use intake or separate claims');
+    packet=intake.claims;
   }
+  applyClaims(input,packet);
   const inventory=input.parcels.map(p=>({...p,facts:p.facts??[],gaps:[
     ...(p.name===p.id?['object name']:[]),
     ...(['unknown','design.placeholder','inferred.levels'].includes(p.heightSource)?['verified height']:[]),
@@ -92,12 +80,15 @@ export function sourceAnalysis(opt){
       write(kind+'.json',{...report,status:'draft',checks});write(kind+'.png',image);
       reports[kind]={rows:report.rows?.length??0,gaps:report.gaps.length};
     }
+    const production=productionCards({project:input,scene,inventory,opt,write,inputHash:hash(data)});
+    write('production.json',production);
+    write('production-review.html',productionReview(production));
     const manifest={schema:'map-edit-assist.source-analysis/1',status:'draft',mapId:input.mapId,
       revision:input.revision,inputSha256:hash(data),sourceSha256:input.source.sha256,
       attribution:input.source.attribution,units:input.units,objects:inventory.length,
       heightSources:inventory.reduce((a,p)=>({...a,[p.heightSource]:(a[p.heightSource]??0)+1}),{}),
       pending:inventory.filter(p=>p.gaps.length).length,sourceIssues:input.source.issues,layout:input.layout,
-      evidenceSha256:opt.claims?hash(fs.readFileSync(opt.claims)):null,reports,files:{...files}};
+      intakeSha256:opt.intake?hash(fs.readFileSync(opt.intake)):null,evidenceSha256:packet?hash(JSON.stringify(packet)):null,reports,files:{...files}};
     write('manifest.json',manifest);
     fs.renameSync(tmp,dest);
     return {out:dest,objects:inventory.length,status:manifest.status,revision:input.revision,reports};

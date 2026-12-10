@@ -4,8 +4,10 @@ import {operations} from './cli.js';
 import {VERSION} from '../src/model.js';
 const str={type:'string'},arr={type:'array',items:str},common={job:str};
 const definitions={
-  source_import:[{format:{enum:['osm','plan-image']},input:str,out:str,mapId:str,city:str,sourceUrl:str,crs:str,rules:str,calibration:str,floorHeight:{type:'number'},draftHeight:{type:'number'}},['format','input','out','mapId'],'Import OSM XML/PBF or a calibrated grid plan image. Writes a versioned candidate handoff.'],
-  source_analysis:[{input:str,out:str,claims:str,expectedRevision:str},['input','out'],'Generate a candidate gray model, offline viewer and four analysis reports from one handoff.'],
+  source_import:[{format:{enum:['osm','plan-image']},input:str,out:str,mapId:str,city:str,sourceUrl:str,crs:str,infillProposals:str,infillRetained:str,rules:str,calibration:str,floorHeight:{type:'number'},draftHeight:{type:'number'}},['format','input','out','mapId'],'Import OSM XML/PBF or a calibrated grid plan image. Writes a versioned candidate handoff.'],
+  source_intake:[{input:str,out:str,claims:str,production:str},['input','out'],'Bind observed facts, production libraries and stage-specific gaps before modeling.'],
+  stage_research:[{input:str,report:str,stage:{enum:['parcel','white','detail','style']},parcel:str,member:str,session:str},['input','report','stage','parcel','session'],'Search for the unresolved landmark fields for this production stage. Reuse the same session to resume.'],
+  source_analysis:[{input:str,out:str,intake:str,production:str,previous:str,decisions:str,claims:str,expectedRevision:str},['input','out'],'Generate a candidate gray model, offline viewer and four analysis reports from one handoff.'],
   research_intake:[{input:str,parcel:str,member:str,session:str,question:str,thinking:{enum:['medium','high','xhigh']},claims:str,sourceHost:str,out:str},['input','parcel','member','session'],'Research one version-bound building member. Supply a public question for a live grounded Gemini turn, or a reviewed claims file, sourceHost and output path to verify citations and emit a scoped evidence provider. Credentials come from the local process.'],
   attach_presets:[{input:str,snapshot:{type:'object'},packs:{type:'array',items:{type:'object'}},cityCatalog:{oneOf:[str,{type:'object'},{type:'array',items:{type:'object'}}]},city:str,expectedRevision:str,nextRevision:str,out:str},['expectedRevision','nextRevision'],'Attach explicit packs or import a city/5 catalog with 20 local choices and the shared 31-term design palette (city/4 supports archived maps). Supply snapshot or input. City evidence describes menu choices. Individual selections require object evidence.'],
   platform_skill:[{action:{enum:['describe','context','propose']},snapshot:{type:'object'},input:str,skillId:str,parcels:arr,result:{type:'object'},nextRevision:str},['action'],'Describe the map-side adapter, get the scoped context for a registered information Skill, or validate its result and return a draft for the platform to compare and save. Pass snapshots and results inline.'],
@@ -34,4 +36,3 @@ for await (const line of readline.createInterface({input:process.stdin,crlfDelay
   try{req=JSON.parse(line);if(req.id==null)continue;const result=await answer(req);console.log(JSON.stringify({jsonrpc:'2.0',id:req.id,result}));}
   catch(e){console.log(JSON.stringify({jsonrpc:'2.0',id:req?.id??null,error:{code:e.code??-32700,message:e.message}}));}
 }
-

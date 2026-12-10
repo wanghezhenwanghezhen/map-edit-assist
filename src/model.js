@@ -3,7 +3,7 @@ import {assess,hints,classificationVocabulary} from './classification.js';
 import {normalizeDesignClaim,normalizeParcelClassification} from './classification-orientation.js';
 import {candidateState,skillRegistry} from './platform-skills.js';
 import {validateDesignPacks} from './design-presets.js';
-export const VERSION='1.7.0';
+export const VERSION='1.8.0';
 export const stages=['classify','research','inventory','massing','preview','analyze'];
 export const modes=['manual','ai_managed','rules'];
 export function need(ok,message){if(!ok)throw Error(message);}
@@ -97,4 +97,3 @@ export function mass(p,units){
   if(p.planningAction==='building'&&!p.host&&!members.some(m=>m.role==='building'))gaps.push('building geometry');
   return {...p,members,gaps};
 }
-

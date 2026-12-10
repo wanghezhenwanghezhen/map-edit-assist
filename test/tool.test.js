@@ -139,7 +139,6 @@ test('stdio MCP handshake, tool list and real scoped run',t=>{
   const proc=spawnSync(process.execPath,[server],{encoding:'utf8',input:messages.map(x=>JSON.stringify({...x,jsonrpc:'2.0'})).join('\n')+'\n'});
   assert.equal(proc.status,0,proc.stderr);const [init,list,called]=proc.stdout.trim().split('\n').map(x=>JSON.parse(x));
   assert.equal(init.result.protocolVersion,'2025-06-18');
-  assert.deepEqual(list.result.tools.map(t=>t.name).sort(),['assemble','attach_presets','classification','export','inspect','platform_skill','research_intake','review','run','source_analysis','source_import','status']);
+  assert.deepEqual(list.result.tools.map(t=>t.name).sort(),['assemble','attach_presets','classification','export','inspect','platform_skill','research_intake','review','run','source_analysis','source_import','source_intake','stage_research','status']);
   assert.equal(JSON.parse(called.result.content[0].text).groups.classify.count,1);
 });
-

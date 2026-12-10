@@ -1,6 +1,6 @@
 {
   "name": "map-edit-assist",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "description": "Versioned parcel inventories, white models and reproducible map analyses",
   "type": "module",
   "engines": {
@@ -17,6 +17,8 @@
     "src",
     "scripts/map_data_import.py",
     "scripts/map_layout.py",
+    "scripts/map_infill.py",
+    "scripts/import_shop_catalog.py",
     "scripts/requirements.txt",
     "examples",
     "skills",

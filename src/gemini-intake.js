@@ -183,7 +183,8 @@ export async function researchIntake(opt,channel={},askTurn=ask){
         throw new Error(error.message+' · '+attempts.map(a=>a.thinkingLevel+' '+(a.httpStatus??'failed')).join(' → '),{cause:error});
       }
       attempts.push({at,thinkingLevel,status:'completed'});
-      session.rounds.push({...round,...(opt.requestId?{requestId:opt.requestId,inputQuestion:opt.question}:{}),attempts});
+      session.rounds.push({...round,...(opt.requestId?{requestId:opt.requestId,inputQuestion:opt.question}:{}),
+        ...(opt.stage && Array.isArray(opt.fields)?{stage:opt.stage,fields:opt.fields}:{}),attempts});
       await saveSession(sessionPath,session);
       return {file:sessionPath,round:round.round,model:round.modelVersion,answer:round.answer,queries:round.grounding.webSearchQueries,attempts};
     }

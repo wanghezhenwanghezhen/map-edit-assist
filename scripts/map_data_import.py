@@ -227,7 +227,11 @@ def main():
     ap.add_argument('--draft-height',type=float,help='Explicit provisional height in output units')
     ap.add_argument('--floor-height',type=float,help='Metres per storey for estimating from OSM levels')
     ap.add_argument('--calibration',type=Path);ap.add_argument('--rules',type=Path)
+    ap.add_argument('--infill-proposals',type=Path,help='Existing georeferenced ridge/wing/store design proposals')
+    ap.add_argument('--infill-retained',type=Path,help='Upstream retained proposal IDs after clearance')
+    ap.add_argument('--infill-decisions',type=Path,help='Attended, batch-bound per-proposal review file')
     args=ap.parse_args()
+    require(args.infill_proposals or not (args.infill_retained or args.infill_decisions), 'Supply --infill-proposals')
     require(not args.out.exists(),'Output exists; choose a new revision file')
     require(all(v is None or positive(v) for v in (args.draft_height,args.floor_height)),'Heights must be positive finite numbers')
     require(args.format=='osm' or args.calibration,'Image needs frame, grid and legend calibration JSON')
@@ -254,6 +258,10 @@ def main():
                  mapMeta={'city':args.city},units={'horizontal':unit,'vertical':unit},parcels=rows,roads=roads,sites=[],
                  source=source,layout=layout,options=options,stage='candidate',schema='map-edit-assist.source/1')
     project['revision']=hashlib.sha256(json.dumps(project,sort_keys=True,allow_nan=False).encode()).hexdigest()
+    if args.infill_proposals:
+        from map_infill import review_infill
+        review_infill(project,read(args.infill_proposals),read(args.infill_retained) if args.infill_retained else None,
+                      read(args.infill_decisions) if args.infill_decisions else None,make_row)
     args.out.parent.mkdir(parents=True,exist_ok=True)
     data=json.dumps(project,ensure_ascii=False,allow_nan=False,separators=(',',':')).encode()
     import tempfile,os
@@ -261,7 +269,8 @@ def main():
         tmp.write(data)
     try: os.link(tmp.name,args.out)
     finally: os.unlink(tmp.name)
-    print(json.dumps({'revision':project['revision'],'objects':len(rows),'issues':len(details['issues'])}))
+    print(json.dumps({'revision':project['revision'],'objects':len(rows),'issues':len(details['issues']),
+                      **({'infillBatch':project['infill']['batch'],'adopted':project['infill']['adopted']} if args.infill_proposals else {})}))
 
 
 if __name__=='__main__':
