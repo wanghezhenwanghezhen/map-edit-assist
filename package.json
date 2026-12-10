@@ -15,7 +15,9 @@
   "files": [
     "bin",
     "src",
-    "scripts",
+    "scripts/map_data_import.py",
+    "scripts/map_layout.py",
+    "scripts/requirements.txt",
     "examples",
     "skills",
     "docs",
